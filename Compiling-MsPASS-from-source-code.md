@@ -1,6 +1,7 @@
 # Compiling MsPASS from source code
 ## Requirements
 MsPASS assumes it will be running under some flavor of unix.  This includes MacOS and various flavors of unix running on all current generation HPC systems.   This may work on newer versions of Windows that coexist with Ubuntu, but at this writing it is unknown if that is feasible.  
+
 You will to be sure the system has two things installed before trying to install MsPASS from source code:
 1. A C++ compiler that supports the C++11 and higher standards.   Unless you have something really ancient this C++11 standard should automatically be supported.  
 2.  The cross platform build system called cmake.  If you do not have it installed it an open source package available [here](https://cmake.org/)  On MacOS cmake can be installed with package managers like fink and macports.  It may be available on linux platforms through similar package managers.   Please update this wiki section if you can provide specifics.
@@ -15,13 +16,19 @@ git clone git@github.com:wangyinz/mspass.git
 which will give you a working copy of the repository.  In the future we expect to have formal releases and this procedure will change.
 ## Running cmake
 First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
+
 cd cxx
+
 mkdir build
+
 cd build
+
 ccmake ..
 
 The last command should bring up a curses based terminal window form.  You may want edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX an appropriate location for your system.   When finished type c in the window.  You will then see output of cmake as it checks for required features and builds unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
 When cmake run successfully in the same top level "build" directory type 
+
 make
+
 and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.   
 
