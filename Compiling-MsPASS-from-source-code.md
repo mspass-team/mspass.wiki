@@ -10,7 +10,8 @@ MsPASS makes extensive use of the open source package of libraries called [boost
 
 If you do not have boost installed note that the cmake configuration we supply should automatically fetch and install boost later, but we've seen that process throw errors in some situations.   If that happens follow the [boost installation instructions](https://www.boost.org/doc/libs/1_71_0/more/getting_started/unix-variants.html) to build it yourself.  In that situation you will also need to set BOOST_ROOT to the top of the binary installation tree you choose for boost (set with the --prefix argument in the boost's installation procedure).  
 ## Download mspass
-If you haven't already done some, download the source code for mspass from github.  In a terminal window running a unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
+If you haven't already done so, download the source code for mspass from github.  In a terminal window running a unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
+
 git clone git@github.com:wangyinz/mspass.git
 
 which will give you a working copy of the repository.  In the future we expect to have formal releases and this procedure will change.
