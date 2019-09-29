@@ -26,7 +26,7 @@ cd build
 
 ccmake ..
 
-The last command should bring up a curses based terminal window form.  You may want edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX an appropriate location for your system.   When finished type c in the window.  You will then see output of cmake as it checks for required features and builds unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
+The last command should bring up a curses based terminal window form.  On the first entry type c in the window to do an initial configuration.   When that completes, you may want edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX an appropriate location for your system.   When finished type c in the window.  You will then see output of cmake as it checks for required features and builds unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
 When cmake run successfully in the same top level "build" directory type 
 
 make
