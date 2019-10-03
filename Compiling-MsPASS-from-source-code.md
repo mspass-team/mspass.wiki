@@ -1,21 +1,20 @@
-# Compiling MsPASS from source code
-## Requirements
+# Requirements
 MsPASS assumes it will be running under some flavor of unix.  This includes MacOS and various flavors of unix running on all current generation HPC systems.   This may work on newer versions of Windows that coexist with Ubuntu, but at this writing it is unknown if that is feasible.  
 
 You will to be sure the system has two things installed before trying to install MsPASS from source code:
 1. A C++ compiler that supports the C++11 and higher standards.   Unless you have something really ancient this C++11 standard should automatically be supported.  
 2.  The cross platform build system called cmake.  If you do not have it installed it an open source package available [here](https://cmake.org/)  On MacOS cmake can be installed with package managers like fink and macports.  It may be available on linux platforms through similar package managers.   Please update this wiki section if you can provide specifics.
-## Optional Step:  manual install of boost
+# Optional Step:  manual install of boost
 MsPASS makes extensive use of the open source package of libraries called [boost](https://www.boost.org/).  If you already have this package installed you will want to set the environment variable BOOST_ROOT to the top of the install tree for boost before continuing.  
 
 If you do not have boost installed note that the cmake configuration we supply should automatically fetch and install boost later, but we've seen that process throw errors in some situations.   If that happens follow the [boost installation instructions](https://www.boost.org/doc/libs/1_71_0/more/getting_started/unix-variants.html) to build it yourself.  In that situation you will also need to set BOOST_ROOT to the top of the binary installation tree you choose for boost (set with the --prefix argument in the boost's installation procedure).  
-## Download mspass
+# Download mspass
 If you haven't already done so, download the source code for mspass from github.  In a terminal window running a unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
 
 git clone git@github.com:wangyinz/mspass.git
 
 which will give you a working copy of the repository.  In the future we expect to have formal releases and this procedure will change.
-## Running cmake
+# Running cmake
 First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
 
 cd cxx
