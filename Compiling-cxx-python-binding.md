@@ -39,3 +39,11 @@ python
 ```
 
 Finally, you should be able to `import mspasspy` in the Python shell, and use the module interactively.
+
+# Potential issues
+
+Because the Boost.python library is dynamically linked to `mspasspy.so`, it is possible that the import command fails because of the path is not correctly set. Ian has encountered this issue on a Mac, and the solution is to manually link it with 
+
+```
+install_name_tool -change @rpath/libboost_python27.dylib /usr/local/lib/libboost_python27.dylib mspasspy.so
+```
