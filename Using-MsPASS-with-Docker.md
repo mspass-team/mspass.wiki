@@ -1,14 +1,17 @@
 To install Docker on machines that you have root access, please refer to the guide [here](https://docs.docker.com/v17.12/docker-for-mac/install/). For HPC systems, please refer to the [following section](#using-mspass-with-singularity-on-hpc) and use Singularity instead.
 
+To proceed from here we assume docker has been installed and the docker daemon is running in the background.
+
 Once you have docker setup properly, use the following command in a terminal to pull the docker image to your local machine:
 
     docker pull wangyinz/mspass
+Be patient as this can take a few minutes.
 
 # Getting MongoDB Running with Docker
 
 After pulling the docker image, `cd` to the directory that you want to hold the database related files stored, and create a `data` directory with `mkdir data` if it does not already exist. Use this command to start the MongoDB server: 
 
-    docker run --name MsPASS -d --mount src="$(pwd)",target=/home,type=bind wangyinz/mspass
+    docker run --name MsPASS -d --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
 
 * The `--name` option will give the launched container instance a name `MsPASS`. 
 * The `-d` will let the container run as a daemon so that the process will be kept in the background. 
