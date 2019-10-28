@@ -1,5 +1,9 @@
 To install Docker on machines that you have root access, please refer to the guide [here](https://docs.docker.com/v17.12/docker-for-mac/install/). For HPC systems, please refer to the [following section](#using-mspass-with-singularity-on-hpc) and use Singularity instead.
 
+For linux systems we note two issues you may encounter that will speed this process:
+1. Without some tricks running docker under an sudo command.  That means each "docker" call below would need to be change to "sudo docker".   You can do that, but it can get annoying.  To avoid this you need to manipulate groups to get your user name in the same group as docker.   There are variants in unix about how groups are handled.  [Follow this link ](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-18-04) for instructions on Ubuntu.   You also may find it necessary to restart your machine to get the revised groups to be recognized.
+2. You will need both docker and docker-compose.   Unix package managers may split them. e.g. on Ubuntu you need to use apt-get for both the key docker and docker-compose.
+
 To proceed from here we assume docker has been installed and the docker daemon is running in the background.
 
 Once you have docker setup properly, use the following command in a terminal to pull the docker image to your local machine:
@@ -36,7 +40,7 @@ and then remove the container with:
 
 We will use the `docker-compose` command to launch two container instances that compose a Spark standalone cluster. One is called `mspass-master` that runs the MongoDB server and Spark master, and the other is called `mspass-worker` that runs a Spark worker. Both containers will be running on the same machine in this setup.
 
-Fisrt, pull the docker image. Then, create a `data` directory to hold the MongoDB database files if it does not already exist. Assume you are working in the root directory of this repository, run the following command to bring up the two container instances:
+First, pull the docker image. Then, create a `data` directory to hold the MongoDB database files if it does not already exist. Assume you are working in the root directory of this repository, run the following command to bring up the two container instances:
 
     docker-compose up -d
 
