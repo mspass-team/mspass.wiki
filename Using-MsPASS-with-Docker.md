@@ -21,6 +21,12 @@ After pulling the docker image, `cd` to the directory that you want to hold the 
 * The `-d` will let the container run as a daemon so that the process will be kept in the background. 
 * The `--mount` option will bind current directory to `/home` within the container, which is the default directory for database files and logs. This option keeps the files outside of the container, so they will be accessible after the container is removed. 
 
+To be able to access MongoDB server from outside of the container, use the following command:
+
+    docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
+
+ * The `-p` is used to map the host port to the container port. `27017` is the default for MongoDB. It is not necessary if all MongoDB communications will be within the container.
+
 You may have to wait for a couple seconds for the MongoDB server to initialize. Then, you can launch the MongoDB client with:
 
     docker exec -it MsPASS mongo
