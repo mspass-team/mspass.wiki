@@ -26,8 +26,6 @@ Finally, you should be able to `import mspasspy` in the Python shell, and use th
 
 # Potential issues
 
-There is an unresolved issue in how python and C define a boolean.   i.e. a python script cannot naively test the output of a C++ routine that returns a boolean and expect it to work (e.g. in an if statement).  There is no doubt a solution to this, but doing it right will require some work on the wrappers as this oddity should be hidden from users.
+* There is an unresolved issue in how python and C define a boolean.   i.e. a python script cannot naively test the output of a C++ routine that returns a boolean and expect it to work (e.g. in an if statement).  There is no doubt a solution to this, but doing it right will require some work on the wrappers as this oddity should be hidden from users.
 
-...
-Our implementation uses pybind11.  A number of the wrapped C++ class methods return C++ (now standard) containers: std::list, std::vector, std::string, and std::set.  Most std::map containers are hidden behind the interface.  See the pybind11 documentation if you run issues with that conversion. Most of the associations with python are obvious (e.g. an std::list becomes a python list), but there may be surprises.     
-```
+* Our implementation uses pybind11.  A number of the wrapped C++ class methods return C++ (now standard) containers: std::list, std::vector, std::string, and std::set.  Most std::map containers are hidden behind the interface.  See the pybind11 documentation if you run issues with that conversion. Most of the associations with python are obvious (e.g. an std::list becomes a python list), but there may be surprises.     
