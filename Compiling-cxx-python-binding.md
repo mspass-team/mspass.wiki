@@ -1,28 +1,12 @@
 # Prerequisites
-* Python interpreter (either 2.x or 3.x)
+* Your C++ compiler MUST support the 2014 standard or higher
+* Python 3 interpreter - cxx wrapper implementation will not work with level 2 interpreters
 * Python libraries that should usually come with any Python distribution
-* Boost.python library with matching version (2.x or 3.x)
-
-Note that Boost.python is different from the standard Boost, which only contains the headers. You may need to install it separately.
-
-These packages are checked during the configuration phase of cmake with:
-
-```
-FIND_PACKAGE(Boost COMPONENTS python)
-FIND_PACKAGE(PythonInterp)
-FIND_PACKAGE(PythonLibs)
-```
-
-Depends on the version of the Boost library and Python, you may need to specify the version number of Boost.python, e.g.:
-
-```
-FIND_PACKAGE(Boost REQUIRED COMPONENTS python${PYTHON_VERSION_MAJOR})
-FIND_PACKAGE(Boost REQUIRED COMPONENTS python${PYTHON_VERSION_MAJOR}${PYTHON_VERSION_MINOR})
-```
+* Perhaps obvious today, but a reasonable internet connection will be needed for the install for open source downloads
 
 # Compile
 
-First, checkout the [boost-python](https://github.com/wangyinz/mspass/tree/boost-python) branch. Assuming Boost and Python are installed in their default directories with corresponding environment variables set, just follow the normal cmake build steps:
+First, checkout the [boost-python](https://github.com/wangyinz/mspass/tree/add_python_pybind11) branch. Assuming Boost and Python are installed in their default directories with corresponding environment variables set, just follow the normal cmake build steps:
 
 ```
 mkdir build
@@ -42,8 +26,8 @@ Finally, you should be able to `import mspasspy` in the Python shell, and use th
 
 # Potential issues
 
-Because the Boost.python library is dynamically linked to `mspasspy.so`, it is possible that the import command fails because of the path is not correctly set. Ian has encountered this issue on a Mac, and the solution is to manually link it with 
+There is an unresolved issue in how python and C define a boolean.   i.e. a python script cannot naively test the output of a C++ routine that returns a boolean and expect it to work (e.g. in an if statement).  There is no doubt a solution to this, but doing it right will require some work on the wrappers as this oddity should be hidden from users.
 
-```
-install_name_tool -change @rpath/libboost_python27.dylib /usr/local/lib/libboost_python27.dylib mspasspy.so
+...
+Our implementation uses pybind11.  A number of the wrapped C++ class methods return C++ (now standard) containers: std::list, std::vector, std::string, and std::set.  Most std::map containers are hidden behind the interface.  See the pybind11 documentation if you run issues with that conversion. Most of the associations with python are obvious (e.g. an std::list becomes a python list), but there may be surprises.     
 ```
