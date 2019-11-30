@@ -6,7 +6,7 @@
 
 # Compile
 
-First, checkout the [boost-python](https://github.com/wangyinz/mspass/tree/add_python_pybind11) branch. Assuming Boost and Python are installed in their default directories with corresponding environment variables set, just follow the normal cmake build steps:
+First, checkout the [experimental python wrapper](https://github.com/wangyinz/mspass/tree/add_python_pybind11) branch. Assuming Boost and Python are installed in their default directories with corresponding environment variables set, just follow the normal cmake build steps:
 
 ```
 mkdir build
