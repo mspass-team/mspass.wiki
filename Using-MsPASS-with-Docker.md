@@ -9,7 +9,7 @@ To understand this procedure you need to be sure to understand a few key points.
 ## Overview
 There are two distinctly different steps needed to set up your system for mspass with Docker:  (1) installing Docker and docker-compose, and (2) configuration of the virtual machine environment for running mspass.  The next two sections discuss details concerning these two steps. 
 ## Setting up docker
-To install Docker on machines that you have root access, please refer to the guide [here](https://docs.docker.com/v17.12/docker-for-mac/install/). For HPC systems, please refer to the [following section](#using-mspass-with-singularity-on-hpc) and use Singularity instead.
+To install Docker on machines that you have root access, please refer to the guide [here](https://docs.docker.com/v17.12/docker-for-mac/install/). For HPC systems, please refer to the [following section](https://github.com/wangyinz/mspass/wiki/Using-MsPASS-with-Singularity-(on-HPC)) and use Singularity instead.
  
 On Macs Docker is a normal package available for download [here](https://www.docker.com/).   It is installed in the standard manner most Mac user's will be familiar with.   It is installed in the Applications folder.  To launch the docker daemon simply double click the application icon in the usual Mac way.   It will create an icon on the task bar that can be used to terminate the daemon and a few other tasks that are described in the documentation for the software.
 
