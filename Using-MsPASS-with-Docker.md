@@ -60,20 +60,17 @@ and then remove the container with:
     docker rm MsPASS
 
 # Getting Spark and MongoDB Running with Docker
+This section assumes the preliminaries above have all been completed and you have exited the tests (i.e. you did the steps in the previous sections).
+  
+We will use the `docker-compose` command to launch two additional container instances that defined a Spark standalone cluster. One is called `mspass-master` that will be used in this example to run the MongoDB server and Spark master.  The other is called `mspass-worker` and will be used to run a Spark worker. Both containers will be running on the same machine in this setup.
 
-We will use the `docker-compose` command to launch two container instances that compose a Spark standalone cluster. One is called `mspass-master` that runs the MongoDB server and Spark master, and the other is called `mspass-worker` that runs a Spark worker. Both containers will be running on the same machine in this setup.
+The configuration for this example is found a the root of this repository as a file called `docker_compose.yml`. We will call that directory `$path_to_MsPASS`.  Now cd to the root directory for your data area you created above and type
 
-First, pull the docker image. Then, create a `data` directory to hold the MongoDB database files if it does not already exist. Assume you are working in the root directory of this repository, run the following command to bring up the two container instances:
+    docker-compose -f $path_to_MsPASS/docker-compose.yml up -d
 
-    docker-compose up -d
+Note that the `-d`  option will let the containers run as daemons so that the processes will be kept in the background.
 
-* The `-d` will let the containers run as daemons so that the processes will be kept in the background.
-
-To launch the containers in a different directory, `cd` to that directory and create a `data` directory there. Then, you need to explicitly point the command to the `docker-compose.yml` file:
-
-    docker-compose -f path_to_MsPASS/docker-compose.yml up -d
-
-Once the containers are running, you will see several log files from MongoDB and Spark created in current directory. Since we have the port mapping feature of Docker enabled, you can also open `localhost:8080` in your browser to check the status of Spark through the master’s web UI, where you should see the worker is listed a ALIVE. Note that the links to the worker will not work due to the container's network setup.
+Once the containers are running, you will see several log files from MongoDB and Spark created in the current directory. Since we have the port mapping feature of Docker enabled, you can also open `localhost:8080` in your browser to check the status of Spark through the master’s web UI, where you should see the worker is listed a ALIVE. Note that the links to the worker will not work due to the container's network setup.
 
 First, we want to make sure the Spark cluster is setup and running correctly. This can be done running the pi calculation example within the Spark distribution. To submit the example from `mspass-master`, use:
 
