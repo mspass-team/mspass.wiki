@@ -20,7 +20,7 @@ For linux systems we note two issues you may encounter that will speed this proc
 2. You will need both docker and docker-compose.   Unix package managers may split them. e.g. on Ubuntu you need to use apt-get for both the key docker and docker-compose.
 
 To proceed from here we assume docker has been installed and the docker daemon is running in the background.
-# Configuring the virtual machine
+## Configuring the virtual machine
 Once you have docker setup properly, use the following command in a terminal to pull the docker image to your local machine:
 
     docker pull wangyinz/mspass
