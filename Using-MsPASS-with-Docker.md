@@ -1,48 +1,49 @@
 # Key concepts
 To understand this procedure you need to be sure to understand a few key points.
-* **docker** is a piece of software to create a lightweight virtual machine that will run on your machine.  It is best suited for a single host with multiple processors that can be exploited for parallel processing.  See the related section on singularity for clusters.  
+* **Docker** is a piece of software to create containers (lightweight virtual machine) that will run on your machine.  It is best suited for a single host with multiple processors that can be exploited for parallel processing.  See the related section on singularity for clusters.  
 * A _container_ in docker is a lightweight instance of a virtual machine that share a common configuration.   It might be helpful to think of each container as a child of the root docker virtual machine.  The containers run largely in isolation from each other but share a common virtual operating system.
-* **docker-compose** is a related tool for working with multiple docker containers that mspass uses for parallel operations. docker-compose is configured with a YAML script.   For mspass an example configuration is stored in the top of the github tree as the file docker-compose.yml.     
-* An key feature of docker is that it provides a way standardize the setup of mongodb, which would otherwise be a burden on most users.  That step is described below in the section titled starting and stopping mongodb.
+* **docker-compose** is a related tool for working with multiple docker containers that mspass uses for parallel operations. docker-compose is configured with a YAML file.   For mspass an example configuration is stored in the top of the GitHub tree as the file docker-compose.yml.     
+* An key feature of Docker is that it provides a way to standardize the setup of MongoDB, which would otherwise be a burden on most users.  That step is described below.
 * It can be confusing to understand where data is stored in a virtual machine environment.   In the discussion below files or data we reference that reside on a virtual machine will be set in italics.   Local files/data will be referred to with normal font text.
 # Setting up your system
 ## Overview
-There are two distinctly different steps needed to set up your system for mspass with docker:  (1) installing docker and docker-compose, and (2) configuration of the virtual machine environment for running mspass.  The next two sections discuss details concerning these two steps. 
+There are two distinctly different steps needed to set up your system for mspass with Docker:  (1) installing Docker and docker-compose, and (2) configuration of the virtual machine environment for running mspass.  The next two sections discuss details concerning these two steps. 
 ## Setting up docker
 To install Docker on machines that you have root access, please refer to the guide [here](https://docs.docker.com/v17.12/docker-for-mac/install/). For HPC systems, please refer to the [following section](#using-mspass-with-singularity-on-hpc) and use Singularity instead.
  
-On Macs Docker is a normal package available for download[here](https://www.docker.com/).   It is installed in the standard manner most Mac user's will be familiar with.   It is installed in the Applications folder.  To launch the docker daemon simply double click the application icon in the usual Mac way.   It will create an icon on the task bar that can be used to terminate the daemon and a few other tasks that are described in the documentation for the software.
+On Macs Docker is a normal package available for download [here](https://www.docker.com/).   It is installed in the standard manner most Mac user's will be familiar with.   It is installed in the Applications folder.  To launch the docker daemon simply double click the application icon in the usual Mac way.   It will create an icon on the task bar that can be used to terminate the daemon and a few other tasks that are described in the documentation for the software.
 
 For linux system docker would normally be installed through the package manager used by that flavor of unix.  For example, [here](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-16-04) is a useful source for ubuntu.   
 
 For linux systems we note two issues you may encounter that will speed this process:
-1. Without some tricks docker can only be with a sudo command.  That means each "docker" call below would need to be change to "sudo docker".   You can do that, but it can get annoying.  To avoid this you need to manipulate groups to get your user name in the same group as docker.   There are variants in unix about how groups are handled.  [Follow this link ](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-18-04) for instructions on Ubuntu.   You also may find it necessary to restart your machine to get the revised groups to be recognized.
+1. Without some tricks Docker can only be run with a sudo command.  That means each "docker" call below would need to be change to "sudo docker".   You can do that, but it can get annoying.  To avoid this you need to manipulate groups to get your user name in the same group as docker.   There are variants in Unix about how groups are handled.  [Follow this link ](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-18-04) for instructions on Ubuntu.   You also may find it necessary to restart your machine to get the revised groups to be recognized.
 2. You will need both docker and docker-compose.   Unix package managers may split them. e.g. on Ubuntu you need to use apt-get for both the key docker and docker-compose.
 
-To proceed from here we assume docker has been installed and the docker daemon is running in the background.
+To proceed from here we assume Docker has been installed and the docker daemon is running in the background.
 ## Configuring the virtual machine
-Once you have docker setup properly, use the following command in a terminal to pull the docker image to your local machine:
+Once you have docker setup properly, use the following command in a terminal to pull the docker image from Docker Hub to your local machine:
 
     docker pull wangyinz/mspass
-Be patient as this can take a few minutes.  Note you can run this command from anywhere.  It loads data only in the virtual machine data space so you will not see anything happen in the directory where you run this command but it will eat of a few hundred megabytes on your disk.  (IAN - where does this data actually go with docker?   User's will need to know this when they start working on real data.   Please add a few sentences here. )
+
+Be patient as this can take a few minutes.  Note you can run this command from anywhere.  It loads data only in the virtual machine data space so you will not see anything happen in the directory where you run this command but it will eat of a few hundred megabytes on your disk. Any data created and stored inside the container will be opaque from the local system (outside) except for the ones in the directories that are mounted to the container.
 
 ## Getting MongoDB Running with Docker
 
-Now you need to make a decision about where you will be storing data on your local system.   Most data in mspass is managed by MongoDB.   Here we set up MongoDB to run on the virtual machine but write to a local file system.  (IAN - is that true????) We will refer to that top level directory in the remainder of this document as DBDIR.   
+Now you need to make a decision about where you will be storing data on your local system.   Most data in mspass is managed by MongoDB.   Here we set up MongoDB to run within the container but write to a local directory. We will refer to that top level directory in the remainder of this document as `DBDIR`.   
 
-To start MongoDB `cd` to the DBDIR you have chosen.   Then, if it does not already exist, create a `data` directory with `mkdir data`. Finally, use this command to start the MongoDB server: 
+To start MongoDB `cd` to the `DBDIR` you have chosen, and use this command to start the MongoDB server: 
 
     docker run --name MsPASS -d --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
 
 * The `--name` option will give the container under it will run the name `MsPASS`. 
 * The `-d` option will let the container run as a daemon so that the process will be kept in the background. 
-* The `--mount` option will bind current directory on your system to `_/home_` within the container.   _/home_ is the default directory for database files and logs. This option keeps the files outside of the container, so your data will be accessible after the container is removed. 
+* The `--mount` option will bind current directory (`DBDIR`) on your system to _`/home`_ within the container.   _`/home`_ is the default directory for database files and logs. This option keeps the files outside of the container, so your data will be accessible after the container is removed. The container will create a _`data`_ directory for all the database files if _`/home/data`_ does not already exist.
 
 Alternatively, if you are doing development or want to use MongoDB for another purpose you may want to be access MongoDB server from outside of the docker container.  If so, use the following command:
 
     docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
 
-The only difference from the above is we add the  `-p 27017:27017` arguments to map host port 27017 to the container's port 27017. Note that `27017` is the default communications port for MongoDB. If there are collisions with port 27017 on the host change change the first port number (e.g. to use port 9999 on the host use `-p 9999:27017`.)  (IAN - that is how I read the documentation - please confirm that is correct as you know a lot more about docker than me)
+The only difference from the above is we add the  `-p 27017:27017` arguments to map host port 27017 to the container's port 27017. Note that 27017 is the default communications port for MongoDB. If there are collisions with port 27017 on the host change the first port number (e.g. to use port 9999 on the host use `-p 9999:27017`.)
 ## Testing setup
 On your initial setup you will want to verify this is all working.  After the above step, you may have to wait for a couple seconds for the MongoDB server to initialize. Then, you can launch the MongoDB client with:
 
@@ -64,13 +65,13 @@ This section assumes the preliminaries above have all been completed and you hav
   
 We will use the `docker-compose` command to launch two additional container instances that defined a Spark standalone cluster. One is called `mspass-master` that will be used in this example to run the MongoDB server and Spark master.  The other is called `mspass-worker` and will be used to run a Spark worker. Both containers will be running on the same machine in this setup.
 
-The configuration for this example is found a the root of this repository as a file called `docker_compose.yml`. We will call that directory `$path_to_MsPASS`.  Now cd to the root directory for your data area you created above and type
+The configuration for this example is found at the root of this repository as a file called `docker_compose.yml`. We will call that directory `$path_to_MsPASS`.  Now `cd` to the root directory for your data area you created above and type
 
     docker-compose -f $path_to_MsPASS/docker-compose.yml up -d
 
 Note that the `-d`  option will let the containers run as daemons so that the processes will be kept in the background.
 
-Once the containers are running, you will see several log files from MongoDB and Spark created in the current directory. Since we have the port mapping feature of Docker enabled, you can also open `localhost:8080` in your browser to check the status of Spark through the master’s web UI, where you should see the worker is listed a ALIVE. Note that the links to the worker will not work due to the container's network setup.
+Once the containers are running, you will see several log files from MongoDB and Spark created in the current directory. Since we have the port mapping feature of Docker enabled, you can also open `localhost:8080` in your browser to check the status of Spark through the master’s web UI, where you should see the worker is listed as ALIVE. Note that the links to the worker will not work due to the container's network setup.
 
 First, we want to make sure the Spark cluster is setup and running correctly. This can be done running the pi calculation example within the Spark distribution. To submit the example from `mspass-master`, use:
 
