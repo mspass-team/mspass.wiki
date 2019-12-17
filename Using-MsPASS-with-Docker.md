@@ -1,3 +1,14 @@
+# Overview
+To understand this procedure you need to be sure to understand a few key points.
+* **docker** is a piece of software to create a lightweight virtual machine that will run on your machine.  It is best suited for a single host with multiple processors that can be exploited for parallel processing.  See the related section on singularity for clusters.  
+* A _container_ in docker is a lightweight instance of a virtual machine that share a common configuration.   It might be helpful to think of each container as a child of the root docker virtual machine.  The containers run largely in isolation from each other but share a common virtual operating system.
+* **docker-compose** is a related tool for working with multiple docker containers that mspass uses for parallel operations. docker-compose is configured with a YAML script.   For mspass an example configuration is stored in the top of the github tree as the file docker-compose.yml.     
+* An key feature of docker is that it provides a way standardize the setup of mongodb, which would otherwise be a burden on most users.  That step is described below in the section titled starting and stopping mongodb.
+* It can be confusing to understand where data is stored in a virtual machine environment.   In the discussion below files or data we reference that reside on a virtual machine will be set in italics.   Local files/data will be referred to with normal font text.
+# Setting up your system
+## Overview
+There are two distinctly different steps needed to set up your system for mspass with docker:  (1) installing docker and docker-compose, and (2) configuration of the virtual machine environment for running mspass.  The next two sections discuss details concerning these two steps. 
+
 To install Docker on machines that you have root access, please refer to the guide [here](https://docs.docker.com/v17.12/docker-for-mac/install/). For HPC systems, please refer to the [following section](#using-mspass-with-singularity-on-hpc) and use Singularity instead.
 
 For linux systems we note two issues you may encounter that will speed this process:
