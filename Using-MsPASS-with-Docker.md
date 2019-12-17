@@ -26,29 +26,31 @@ Once you have docker setup properly, use the following command in a terminal to 
     docker pull wangyinz/mspass
 Be patient as this can take a few minutes.  Note you can run this command from anywhere.  It loads data only in the virtual machine data space so you will not see anything happen in the directory where you run this command but it will eat of a few hundred megabytes on your disk.  (IAN - where does this data actually go with docker?   User's will need to know this when they start working on real data.   Please add a few sentences here. )
 
-# Getting MongoDB Running with Docker
+## Getting MongoDB Running with Docker
 
-After pulling the docker image, `cd` to the directory that you want to hold the database related files stored, and create a `data` directory with `mkdir data` if it does not already exist. Use this command to start the MongoDB server: 
+Now you need to make a decision about where you will be storing data on your local system.   Most data in mspass is managed by MongoDB.   Here we set up MongoDB to run on the virtual machine but write to a local file system.  (IAN - is that true????) We will refer to that top level directory in the remainder of this document as DBDIR.   
+
+To start MongoDB `cd` to the DBDIR you have chosen.   Then, if it does not already exist, create a `data` directory with `mkdir data`. Finally, use this command to start the MongoDB server: 
 
     docker run --name MsPASS -d --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
 
-* The `--name` option will give the launched container instance a name `MsPASS`. 
-* The `-d` will let the container run as a daemon so that the process will be kept in the background. 
-* The `--mount` option will bind current directory to `/home` within the container, which is the default directory for database files and logs. This option keeps the files outside of the container, so they will be accessible after the container is removed. 
+* The `--name` option will give the container under it will run the name `MsPASS`. 
+* The `-d` option will let the container run as a daemon so that the process will be kept in the background. 
+* The `--mount` option will bind current directory on your system to `_/home_` within the container.   _/home_ is the default directory for database files and logs. This option keeps the files outside of the container, so your data will be accessible after the container is removed. 
 
-To be able to access MongoDB server from outside of the container, use the following command:
+Alternatively, if you are doing development or want to use MongoDB for another purpose you may want to be access MongoDB server from outside of the docker container.  If so, use the following command:
 
     docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
 
- * The `-p` is used to map the host port to the container port. `27017` is the default for MongoDB. It is not necessary if all MongoDB communications will be within the container.
-
-You may have to wait for a couple seconds for the MongoDB server to initialize. Then, you can launch the MongoDB client with:
+The only difference from the above is we add the  `-p 27017:27017` arguments to map host port 27017 to the container's port 27017. Note that `27017` is the default communications port for MongoDB. If there are collisions with port 27017 on the host change change the first port number (e.g. to use port 9999 on the host use `-p 9999:27017`.)  (IAN - that is how I read the documentation - please confirm that is correct as you know a lot more about docker than me)
+## Testing setup
+On your initial setup you will want to verify this is all working.  After the above step, you may have to wait for a couple seconds for the MongoDB server to initialize. Then, you can launch the MongoDB client with:
 
     docker exec -it MsPASS mongo
     
-It will launch the mongo shell within the `MsPASS` container created from previous command. The `-i` and `-t` specifies an interactive pseudo-TTY session. 
-
-To stop the mongoDB server, type the following commands in the mongo shell:
+This will launch the mongo shell within the `MsPASS` container created from previous command. The `-i` and `-t` specifies an interactive pseudo-TTY session.  If you get a >> prompt without any errors this has succeeded.  You can exit the interactive shell by typing exit or ^D.  
+## Exiting
+If you won't be using mspass for a while you will want to stop MongoDB from running and wasting machine resources. If it is not already running, first launch a MongoDB client shell as described in the previous section.  To stop the mongoDB server , type the following commands in the mongo shell:
 
     use admin
     db.shutdownServer()
