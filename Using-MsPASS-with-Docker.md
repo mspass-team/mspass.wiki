@@ -1,4 +1,4 @@
-# Overview
+# Key concepts
 To understand this procedure you need to be sure to understand a few key points.
 * **docker** is a piece of software to create a lightweight virtual machine that will run on your machine.  It is best suited for a single host with multiple processors that can be exploited for parallel processing.  See the related section on singularity for clusters.  
 * A _container_ in docker is a lightweight instance of a virtual machine that share a common configuration.   It might be helpful to think of each container as a child of the root docker virtual machine.  The containers run largely in isolation from each other but share a common virtual operating system.
@@ -8,19 +8,23 @@ To understand this procedure you need to be sure to understand a few key points.
 # Setting up your system
 ## Overview
 There are two distinctly different steps needed to set up your system for mspass with docker:  (1) installing docker and docker-compose, and (2) configuration of the virtual machine environment for running mspass.  The next two sections discuss details concerning these two steps. 
-
+## Setting up docker
 To install Docker on machines that you have root access, please refer to the guide [here](https://docs.docker.com/v17.12/docker-for-mac/install/). For HPC systems, please refer to the [following section](#using-mspass-with-singularity-on-hpc) and use Singularity instead.
+ 
+On Macs Docker is a normal package available for download[here](https://www.docker.com/).   It is installed in the standard manner most Mac user's will be familiar with.   It is installed in the Applications folder.  To launch the docker daemon simply double click the application icon in the usual Mac way.   It will create an icon on the task bar that can be used to terminate the daemon and a few other tasks that are described in the documentation for the software.
+
+For linux system docker would normally be installed through the package manager used by that flavor of unix.  For example, [here](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-16-04) is a useful source for ubuntu.   
 
 For linux systems we note two issues you may encounter that will speed this process:
 1. Without some tricks docker can only be with a sudo command.  That means each "docker" call below would need to be change to "sudo docker".   You can do that, but it can get annoying.  To avoid this you need to manipulate groups to get your user name in the same group as docker.   There are variants in unix about how groups are handled.  [Follow this link ](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-18-04) for instructions on Ubuntu.   You also may find it necessary to restart your machine to get the revised groups to be recognized.
 2. You will need both docker and docker-compose.   Unix package managers may split them. e.g. on Ubuntu you need to use apt-get for both the key docker and docker-compose.
 
 To proceed from here we assume docker has been installed and the docker daemon is running in the background.
-
+# Configuring the virtual machine
 Once you have docker setup properly, use the following command in a terminal to pull the docker image to your local machine:
 
     docker pull wangyinz/mspass
-Be patient as this can take a few minutes.
+Be patient as this can take a few minutes.  Note you can run this command from anywhere.  It loads data only in the virtual machine data space so you will not see anything happen in the directory where you run this command but it will eat of a few hundred megabytes on your disk.  (IAN - where does this data actually go with docker?   User's will need to know this when they start working on real data.   Please add a few sentences here. )
 
 # Getting MongoDB Running with Docker
 
