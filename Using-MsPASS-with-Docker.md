@@ -29,7 +29,7 @@ Be patient as this can take a few minutes.  Note you can run this command from a
 
 ## Getting MongoDB Running with Docker
 
-Now you need to make a decision about where you will be storing data on your local system.   Most data in mspass is managed by MongoDB.   Here we set up MongoDB to run within the container but write to a local directory. We will refer to that top level directory in the remainder of this document as `DBDIR`.   
+Now you need to make a decision about where you will be storing data on your local system.   Most data in mspass is managed by MongoDB.   Here we set up MongoDB to run within the container but write to a local directory. We will refer to that top level directory in the remainder of this document as `DBDIR`.  Recognize that even if you store the data in the docker container a log file (mongo.log) will be written to your local machine.   Unless there are problems you need to sort out later with MongoDB interactions that log file is junk data that may need cleanup.   
 
 To start MongoDB `cd` to the `DBDIR` you have chosen, and use this command to start the MongoDB server: 
 
@@ -45,11 +45,15 @@ Alternatively, if you are doing development or want to use MongoDB for another p
 
 The only difference from the above is we add the  `-p 27017:27017` arguments to map host port 27017 to the container's port 27017. Note that 27017 is the default communications port for MongoDB. If there are collisions with port 27017 on the host change the first port number (e.g. to use port 9999 on the host use `-p 9999:27017`.)
 ## Testing setup
-On your initial setup you will want to verify this is all working.  After the above step, you may have to wait for a couple seconds for the MongoDB server to initialize. Then, you can launch the MongoDB client with:
+On your initial setup you will want to verify this is all working.  After the above step, you may have to wait for a couple seconds for the MongoDB server to initialize. 
+
+The first thing to verify is that a file called mongo.log has appeared in DBDIR.  When that file appears you can launch the MongoDB client with:
 
     docker exec -it MsPASS mongo
     
 This will launch the mongo shell within the `MsPASS` container created from previous command. The `-i` and `-t` specifies an interactive pseudo-TTY session.  If you get a >> prompt without any errors this has succeeded.  You can exit the interactive shell by typing exit or ^D.  
+
+If the above fails, check mongo.log for errors.  
 ## Exiting
 If you won't be using mspass for a while you will want to stop MongoDB from running and wasting machine resources. If it is not already running, first launch a MongoDB client shell as described in the previous section.  To stop the mongoDB server , type the following commands in the mongo shell:
 
