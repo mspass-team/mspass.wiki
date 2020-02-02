@@ -1,0 +1,21 @@
+# Importing Data from Antelope
+## Prerequisites
+This tutorial assumes you have access to the Antelope software.  Antelope is commercial software from Boulder Real Time Technologies [(BRTT)](http://brtt.com). Antelope is available to most U.S. universities at no cost as described [here](http://www.brtt.com/education_and_academic_research.html).  The tools described here are all part of the contrib library that is open source software compiled using Antelope libraries.   Building the contrib library is step now automated in their install scripts, but this tutorial assumes contrib was built successfully.
+
+The objective of this tutorial is to take a clean Antelope database and build a dataset in MsPASS of all waveforms matching a set of picks in an Antelope arrival table.   
+## Antelope Processing Steps
+This tutorial focuses on creating data bundled as three component (Seismogram) objects.   It uses the prototype C++ code that was the parent of the ccore library in mspasspy.  Although this procedure could be readily modified to use segmented data (e.g. web services downloads of event waveforms driven by event tables) it is know to work best with continuous data to avoid a persistent problem in Antelope in handling segmented data with overlapping waveform segments.  
+
+The following are the minimal requirements for the Antelope database related to the dataset you aim to import to MsPASS:
+1. All the data to be processed must be indexed (usually with miniseed2db) to yield a valid wfdisc table.
+2. You will need a complete "dbmaster" that can be properly linked to every wfdisc tuple.  The minimum tables required are site and sitechan.  For large datasets you may need to work with the kludge solution Antelope uses for handling duplicate station and channel names with the tables snetsta and schanloc.  
+3. The waveforms you will select will be driven by CSS3.0 catalog tables.  That is, the tables event, origin, assoc, and arrival.   The procedure aims to build a Seismogram object in a user defined time window around every row (tuple) in the arrival table you supply.  The catalog tables must be correctly constructed.  A good test to see what you will get is to run dbe on the working database and create the standard catalog view:  event->origin->assoc->arrival where the "->" symbol means a database (right) join.   Note event->origin join should also contain a subset with orid==prefor.   That view defines the upper limit on what you should get from the procedure below.
+
+It would normally be a good idea to also run dbverify on your (Antelope) database to look for any serious problems.  Unfortunately, a long term issue with dbverify is it tends to produce a verbose log of errors that may not actually cause any problems.  
+
+The next step is to run the contrib program _extract_events_.  Even if you used this program before it would be wise to read the man page for this program before proceeding.  You WILL need to edit the default parameter file.  The following need to be changed from the defaults:
+1. save_as_3c_objects should be set true
+2. You may want to adjust the time window paramters data_window_start, data_window_end, processing_window_start, and processing_window_end.   
+3. You may not want the default resampling recipe.   extract_events aims to produce a uniform dataset with all the data resampled to a common sample rate.  See the man page for guidance on how to define that recipe.  
+4.  You may need to change the default recipe with the tag StationChannelMap.  See the man page for extract_events for guidance.
+5.  For this procedure change use_arrival_table to true.   By default extract_events will extract all waveform segments around all predicted arrivals.  
