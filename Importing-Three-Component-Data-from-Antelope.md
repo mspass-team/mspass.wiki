@@ -59,4 +59,17 @@ a=wfcol.find_one()
 print('First document in wf collection')
 print(a)
 ```
+Experienced python programmers may want to substitute pretty print (import pprint) in the last line.
+## Normalization (optional)
+MsPASS defines two additional collections that are used for putting all the station and source coordinate information in a single place.  MsPASS has two functions that can be used to scan the wf collection, sort out unique positions, and build the collection of unique entries with a cross reference back to the wf collection.   To build these two useful collections run the following script in your python3 interpreter.  
+```
+from pymongo import MongoClient()
+from mspasspy.importer.normalize import load_site_wf
+from mspasspy.importer.normalize import load_source_wf
+client=MongoClient()
+db=client['dbname']  # again substitute your database name
+load_site_wf(db)
+load_source_wf(db)
+```
+Both the load functions will produce nothing by default.   You can get summary result on number of unique entries for each table by adding the argument `verbose=True` to each of the load commands.
 
