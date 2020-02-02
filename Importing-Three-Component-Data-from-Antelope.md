@@ -19,3 +19,22 @@ The next step is to run the contrib program _extract_events_.  Even if you used 
 3. You may not want the default resampling recipe.   extract_events aims to produce a uniform dataset with all the data resampled to a common sample rate.  See the man page for guidance on how to define that recipe.  
 4.  You may need to change the default recipe with the tag StationChannelMap.  See the man page for extract_events for guidance.
 5.  For this procedure change use_arrival_table to true.   By default extract_events will extract all waveform segments around all predicted arrivals.  
+
+Compared to the preparation running extract_events is simple:
+```
+extract_events dbin dbout
+```
+where dbin is the name of your input and dbout is a (temporary) database you will use to index the segmented data.  The above command can take many hours to complete with large data sets.  For very large data sets (e.g. USArray) you will almost certainly need to run the above command multiple times due to the data volume.  
+
+The final step requires processing through an intermediate stream format used by the [seispp](http://www.indiana.edu/~pavlab/software/seispp/index.html)package.  A basic command you can use for this purpose is the following:
+```
+db2seispp db | export_to_mspass 
+```
+were db should be the database name you as dbout for extract_events.  By default the export_to_mspass program writes two files called MsPASSexport.d3C and MsPASSexport.yaml.   The d3C file is a binary raw file of data sample data and the yaml file is the "header"/Metadata defined in a yaml format.  
+
+the db2seispp program only loads a minimal set of attributes from the Antelope database.  To import additional data to MsPASS from the Antelope database you can use an additional tool called dbloadhdr that can be inserted in the above command.  i.e. replace the above with the following:
+```
+db2seispp db | dbloadhdr | export_to_mspass
+```
+You will likely want to alter the parameter files dbloadhdr.pf and export_to_mspass.pf for consistency.   Specifically, any attributes you tell dbloadhdr to load should appear in the list for export_to_mspass or they will be ignored.  
+
