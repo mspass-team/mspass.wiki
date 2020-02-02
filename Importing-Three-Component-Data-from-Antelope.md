@@ -2,7 +2,7 @@
 ## Prerequisites
 This tutorial assumes you have access to the Antelope software.  Antelope is commercial software from Boulder Real Time Technologies [(BRTT)](http://brtt.com). Antelope is available to most U.S. universities at no cost as described [here](http://www.brtt.com/education_and_academic_research.html).  The tools described here are all part of the contrib library that is open source software compiled using Antelope libraries.   Building the contrib library is step now automated in their install scripts, but this tutorial assumes contrib was built successfully.
 
-The objective of this tutorial is to take a clean Antelope database and build a dataset in MsPASS of all waveforms matching a set of picks in an Antelope arrival table.   
+The objective of this tutorial is to take a clean Antelope database and build a dataset in MsPASS of all waveforms matching a set of picks in an Antelope arrival table. An assumption in this tutorial is that you will run Antelope and MsPASS commands on the same machine or at least a pair of machines that have access to the same file systems.  If that is not the case, we leave the problem of moving the data files around to the reader.
 ## Antelope Processing Steps
 This tutorial focuses on creating data bundled as three component (Seismogram) objects.   It uses the prototype C++ code that was the parent of the ccore library in mspasspy.  Although this procedure could be readily modified to use segmented data (e.g. web services downloads of event waveforms driven by event tables) it is know to work best with continuous data to avoid a persistent problem in Antelope in handling segmented data with overlapping waveform segments.  
 
@@ -37,4 +37,26 @@ the db2seispp program only loads a minimal set of attributes from the Antelope d
 db2seispp db | dbloadhdr | export_to_mspass
 ```
 You will likely want to alter the parameter files dbloadhdr.pf and export_to_mspass.pf for consistency.   Specifically, any attributes you tell dbloadhdr to load should appear in the list for export_to_mspass or they will be ignored.  
+## Loading Data into MongoDB
+The steps here assume you have MsPASS installed on your local machine.   If you are running MsPASS with the docker container you may need to copy the data files you created in the previous section to the container.   In either case, we assume you have a shell running on either the local host or the docker container.  You need to then run a variant of this sequence of commands:
+```
+cd wdir # change wdir to the directory where you placed the data files from export_to_mspass
+python   # You may need python3 depending on your environment
+```
+At the python prompt enter the following:
+```
+from mspasspy.importer.seispp import dbsave_indexdata
+dbsave_indexdata(filename,dbname)
+```
+where `filename` should  be replaced by the base name (i.e. without the .yaml and .d3C extension) of the data set to be loaded, and dbname is the database name you want to create in MongoDB.   For large datasets this command can take several minutes to complete with most of the time spent parsing the yaml file.  When finished you can check the output with a couple simple MongoDB commands.   In the same or a new python interpreter try the following:
+```
+from pymongo import MongoClient()
+client=MongoClient()
+db=client['mydbname']   # substitute the database name you defined here
+wfcol=db.wf
+print('wf collection size=',wfcol.estimated_data_count())
+a=wfcol.find_one()
+print('First document in wf collection')
+print(a)
+```
 
