@@ -1,3 +1,3 @@
-# Build mspass from source.
+# Build mspass from the source.
 
-# Code structure 
+# Read these to get started.
