@@ -25,6 +25,10 @@ Once you have docker setup properly, use the following command in a terminal to 
 
     docker pull wangyinz/mspass
 
+Alternatively, if you are running one of the tutorials and need juypter notebook use this version:
+
+    docker pull wangyinz/mspass_tutorial
+
 Be patient as this can take a few minutes.  Note you can run this command from anywhere.  It loads data only in the virtual machine data space so you will not see anything happen in the directory where you run this command but it will eat of a few hundred megabytes on your disk. Any data created and stored inside the container will be opaque from the local system (outside) except for the ones in the directories that are mounted to the container.
 
 ## Getting MongoDB Running with Docker
