@@ -68,16 +68,16 @@ and then remove the container with:
 
     docker rm MsPASS
 
-# Restarting docker
+## Restarting docker
 If you intentionally shut down docker or unintentionally kill it (e.g. a system crash) you will have some housecleaning to do to restore docker to the state where you left off.   The instructions here apply if data files are being stored on your local system and not inside the container.   This section needs a revision when tested with data stored inside the container. 
 
 In this situation you will get mysterious behavior if you don't first cd to the working directory from which you previously ran docker.   You should then try to launch MongoDB using one of the two lines above with docker run.   You are likely, however, to get this message:
 
-  docker: Error response from daemon: Conflict. The container name "/MsPASS" is already in use ...
+    docker: Error response from daemon: Conflict. The container name "/MsPASS" is already in use ...
 
 In that case use the same command noted above to remove that container:
 
-  docker rm MsPASS
+    docker rm MsPASS
 
 The docker rm command here is the one that may be dangerous if your data are inside the container.  At the time of this entry it was not clear if that cleared the data.  It is know that if the data are external the effect of that command is harmless.   
 
