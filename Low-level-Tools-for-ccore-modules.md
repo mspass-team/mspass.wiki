@@ -10,7 +10,7 @@ from mspasspy.ccore.seismic import TimeSeries
 The `mspasspy.ccore.seismic` symbol, if you install python as above with --user, will be located in the following (unix) directory: 
 `~/.local/lib/python3.8/site-packages/mspasspy/ccore` (noting python3.8 may be different - is defines the version number of your python setup).  In that directory you will see a file with name like this:  `seismic.cpython-38-x86_64-linux-gnu.so`.  The jibberish after the word "seismic" is system dependent but "seismic" is the key combined with "mspass.ccore" to define a path that file.  
 
-We put all that background here to clarify that this particular module is a binary ".so" file produced by compiling a bunch of C++ code.   For technical reason C++ compilers universally use a process called "name mangling", which can make an error message very confusing.  For example, here is an error encountered during development that is about as understandable directly as hieroglyphics.  
+We put all that background here to clarify that this particular module is a binary ".so" file produced by compiling a bunch of C++ code.   For technical reason C++ compilers universally use a process called "name mangling", which can make an error messages very confusing.  For example, here is an error encountered during development that is about as understandable directly as hieroglyphics.  
 ```
 In [1]: import mspasspy.ccore.algorithms.basic
 ---------------------------------------------------------------------------
@@ -20,7 +20,7 @@ ImportError                               Traceback (most recent call last)
 
 ImportError: /home/pavlis/.local/lib/python3.8/site-packages/mspasspy/ccore/algorithms/basic.cpython-38-x86_64-linux-gnu.so: undefined symbol: _ZN6mspass10algorithms11BundleGroupERKSt6vectorINS_7seismic10TimeSeriesESaIS3_EEmm
 ```
-What, the rookie will ask, is `_ZN6mspass10algorithms11BundleGroupERKSt6vectorINS_7seismic10TimeSeriesESaIS3_EEmm`?  That is a type example of name mangling.  How do we figure out what that symbol is?
+What, the rookie will ask, is what the heck is `_ZN6mspass10algorithms11BundleGroupERKSt6vectorINS_7seismic10TimeSeriesESaIS3_EEmm`?  That is a type example of name mangling.  How do we figure out what that symbol is?
 
 There is a useful tool for this on most linux systems called c++filt.   It is a standard unix "filter" so it reads from stdin.  To find out what that symbol is we can run this from a unix shell like this:
 ```
