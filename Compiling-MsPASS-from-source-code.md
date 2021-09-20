@@ -20,8 +20,9 @@ where details will vary with your situation - see the above url link for context
 MsPASS assumes it will be running under some flavor of unix.  This includes MacOS and various flavors of unix running on all current generation HPC systems.   This may work on newer versions of Windows that coexist with Ubuntu, but at this writing it is unknown if that is feasible.  
 
 You will to be sure the system has two things installed before trying to install MsPASS from source code:
-1. A C++ compiler that supports the C++11 and higher standards.   Unless you have something really ancient this C++11 standard should automatically be supported.  On linux systems this will be true if you use any reasonably recent version of the gcc compiler suite.  For MacOS any version of Xcode currently supported by Apple should satisfy this constraint. 
+1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems you will be fine if you use any reasonably recent version of the gcc compiler suite.  For MacOS any version of Xcode currently supported by Apple should satisfy this constraint. 
 2.  You will need the cross platform build system called cmake.  If you do not have it installed already, it an open source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.
+3.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries.   In our experience the "invididual" version is sufficient for development work on a local copy of MsPASS.
 
 # Download mspass
 If you haven't already done so, download the source code for mspass from github.  In a terminal window running a unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
