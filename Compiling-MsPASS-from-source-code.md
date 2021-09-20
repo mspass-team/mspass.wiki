@@ -21,7 +21,7 @@ MsPASS assumes it will be running under some flavor of unix.  This includes MacO
 
 You will to be sure the system has two things installed before trying to install MsPASS from source code:
 1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems you will be fine if you use any reasonably recent version of the gcc compiler suite.  For MacOS any version of Xcode currently supported by Apple should satisfy this constraint. 
-2.  You will need the cross platform build system called cmake.  If you do not have it installed already, it an open source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.
+2.  You will need the cross platform build system called cmake.  If you do not have it installed already, it an open source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.  On MacOS I (glp) found it necessary to launch the CMake MacOS "Application, which is a GUI front end for CMake on MacOS.  Follow the instructions found by clicking on the Menu item Tools->How to Install for Command Line Use.
 3.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries.   In our experience the "invididual" version is sufficient for development work on a local copy of MsPASS.
 
 # Download mspass
