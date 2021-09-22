@@ -58,12 +58,14 @@ For installation, we recommend you follow the instructions on the pybind11 wiki 
 
 However, there could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
 
+#TODO: ## unfinished section
+
 # Add environment variables
 In MsPASS, we are using some environment variable to check or validate the path. For example in SchemaBase class and some pybind11 bundle code, we check if the environment variable `MSPASS_HOME` exists or not to correctly read the YAML file. What you need to do is to run the following command:
 
 export MSPASS_HOME=/mspass
 
-Here /mspass is an example path. In your case, you should replace with the absolute path where you download MsPASS through git.
+Here /mspass is an example path. In your case, you should replace it with the absolute path where you download MsPASS through git.
 
 # Running cmake
 First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
