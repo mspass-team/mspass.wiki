@@ -30,6 +30,41 @@ If you haven't already done so, download the source code for mspass from github.
 git clone git@github.com:mspass-team/mspass.git
 ```
 which will give you a working copy of the repository.  In the future we expect to have formal releases and this procedure will change.
+
+# Spark & Dask Installation
+MsPASS uses Spark/Dask to process data in parallel, which means if you are running a local copy, you need to set up Spark or Dask. For the installation, we recommend you follow the instructions on the official website. Since we are using Python to drive the workflow, PySpark is the one we will be using in MsPASS.
+
+For PySpark installation, you could refer to this [page](http://spark.apache.org/docs/latest/api/python/getting_started/install.html). It includes instructions for installing PySpark by using pip, conda, downloading manually, and building from the source.
+
+For Dask installation, it’s pretty much the same as installing PySpark and [here](https://docs.dask.org/en/latest/install.html) is the link you could refer to.
+
+Normally, installations would not be a trouble for most users if you follow the instructions. However, you might need to configure some files or parameters in your machines before you could run with MsPASS. For example, users who don’t have localhost defined in /etc/hosts in their machines should set the SPARK_LOCAL_IP environment variable to localhost or whatever your hostname is. You might also need to set other environment variables like SPARK_HOME if it is not set properly during installation.
+
+Feel free to report an issue if you are unable to resolve it besides above mentioned.
+
+# Python Dependencies Installation
+In the implementation of MsPASS, we make good use of some open-source libraries in python so that we don’t have to reinvent the wheels. Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy. These packages should be installed through pip beforehand. Users could find these packages in the requirements.txt file.
+
+For installation, uses could simply run the following command by pip
+
+pip install -r requirements.txt
+
+which will recursively install libraries specified and also the dependencies. For users using Anaconda, they could simply replace pip with Anaconda. We suggest anaconda as it includes prebuilt versions of most scientific libraries.
+
+# pybind11 usage and installation
+In MsPASS, we are using pybind11 to bind the C++ code and APIs so that we could access properties and call functions in python. MsPASS uses the pybind11 package to bind C++ or C code for use by the python interpreter. For the present all C/C++ code is bound to a single module we call mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
+
+For installation, we recommend you follow the instructions on the pybind11 wiki page [here](https://pybind11.readthedocs.io/en/stable/installing.html)
+
+However, there could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
+
+# Add environment variables
+In MsPASS, we are using some environment variable to check or validate the path. For example in SchemaBase class and some pybind11 bundle code, we check if the environment variable `MSPASS_HOME` exists or not to correctly read the YAML file. What you need to do is to run the following command:
+
+export MSPASS_HOME=/mspass
+
+Here /mspass is an example path. In your case, you should replace with the absolute path where you download MsPASS through git.
+
 # Running cmake
 First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
 
@@ -47,4 +82,3 @@ When cmake run successfully in the same top level "build" directory type
 make
 
 and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.   
-
