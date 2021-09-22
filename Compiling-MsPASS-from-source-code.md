@@ -8,28 +8,28 @@ local copy helpful.  For example, if you use any IDE for python development you 
 2.  If you are aiming to adapt a set of legacy code in a compiled language (i.e. C/C++ or FORTRAN) working with a local copy will almost certainly be advantageous.   
 
 ## Limitations
-This instructions here are aimed primarily at building a local copy that will not use the parallel schedulers (i.e. Spark and DASK).  In general we recommend developing prototype processing functions that can be reduced to a python function call that implements the algorithm.  We show in related documentation how to parallelize any such function with Spark or Dask and to use MsPASS decorators to add additional MsPASS features. 
+These instructions here are aimed primarily at building a local copy that will not use the parallel schedulers (i.e. Spark and DASK).  In general, we recommend developing prototype processing functions that can be reduced to a python function call that implements the algorithm.  We show in related documentation how to parallelize any such function with Spark or Dask and to use MsPASS decorators to add additional MsPASS features. 
 
-Unless you are a MongoDB expert we recommend local development utilize an instance of MongoDB running in the MsPASS container with docker.   Instructions for launching the MsPASS container and docker are found [here](https://github.com/mspass-team/mspass/wiki/Using-MsPASS-with-Docker).  We note that most will want to run MongoDB mounting a local file system to contain the data files maintained by MongoDB.  Use this incantation found in the url noted above:
+Unless you are a MongoDB expert we recommend local development utilize an instance of MongoDB running in the MsPASS container with docker.   Instructions for launching the MsPASS container and docker are found [here](https://github.com/mspass-team/mspass/wiki/Using-MsPASS-with-Docker).  We note that most will want to run MongoDB mounting a local file system to contain the data files maintained by MongoDB.  Use this incantation found in the URL noted above:
 ```
 docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
 ```
-where details will vary with your situation - see the above url link for context.   The key point is you can use that step to avoid the painful process of installing MongoDB on your system.  
+where details will vary with your situation - see the above URL link for context.   The key point is you can use that step to avoid the painful process of installing MongoDB on your system.  
 
 ## Requirements
-MsPASS assumes it will be running under some flavor of unix.  This includes MacOS and various flavors of unix running on all current generation HPC systems.   This may work on newer versions of Windows that coexist with Ubuntu, but at this writing it is unknown if that is feasible.  
+MsPASS assumes it will be running under some flavor of Unix.  This includes macOS and various flavors of Unix running on all current-generation HPC systems.   This may work on newer versions of Windows that coexist with Ubuntu, but at this writing, it is unknown if that is feasible.  
 
 You will to be sure the system has two things installed before trying to install MsPASS from source code:
-1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems you will be fine if you use any reasonably recent version of the gcc compiler suite.  For MacOS any version of Xcode currently supported by Apple should satisfy this constraint. 
-2.  You will need the cross platform build system called cmake.  If you do not have it installed already, Here is an open source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.  On MacOS I (glp) found it necessary to launch the CMake MacOS "Application, which is a GUI front end for CMake on MacOS.  Follow the instructions found by clicking on the Menu item Tools->How to Install for Command Line Use.
-3.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries.   In our experience the "invididual" version is sufficient for development work on a local copy of MsPASS.
+1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems you will be fine if you use any reasonably recent version of the gcc compiler suite.  For macOS, any version of Xcode currently supported by Apple should satisfy this constraint. 
+2.  You will need the cross-platform build system called cmake.  If you do not have it installed already, Here is an open-source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.  On macOS, I (glp) found it necessary to launch the CMake MacOS "Application, which is a GUI front end for CMake on MacOS.  Follow the instructions found by clicking on the Menu item Tools->How to Install for Command Line Use.
+3.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries.   In our experience, the "individual" version is sufficient for development work on a local copy of MsPASS.
 
 # Download mspass
-If you haven't already done so, download the source code for mspass from github.  In a terminal window running a unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
+If you haven't already done so, download the source code for mspass from Github.  In a terminal window running a Unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
 ```
 git clone git@github.com:mspass-team/mspass.git
 ```
-which will give you a working copy of the repository.  In the future we expect to have formal releases and this procedure will change.
+which will give you a working copy of the repository.  In the future, we expect to have formal releases and this procedure will change.
 
 # Spark & Dask Installation
 MsPASS uses Spark/Dask to process data in parallel, which means if you are running a local copy, you need to set up Spark or Dask. For the installation, we recommend you follow the instructions on the official website. Since we are using Python to drive the workflow, PySpark is the one we will be using in MsPASS.
@@ -45,7 +45,7 @@ Feel free to report an issue if you are unable to resolve it besides above menti
 # Python Dependencies Installation
 In the implementation of MsPASS, we make good use of some open-source libraries in python so that we don’t have to reinvent the wheels. Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy. These packages should be installed through pip beforehand. Users could find these packages in the requirements.txt file.
 
-For installation, uses could simply run the following command by pip
+For installation, uses could simply run the following command by pip at the root of the MsPASS directory
 ```
 pip install -r requirements.txt
 ```
@@ -55,9 +55,11 @@ which will recursively install libraries specified and also the dependencies. Fo
 # pybind11 usage and installation[TODO]
 In MsPASS, we are using pybind11 to bind the C++ code and APIs so that we could access properties and call functions in python. MsPASS uses the pybind11 package to bind C++ or C code for use by the python interpreter. For the present all C/C++ code is bound to a single module we call mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
 
+Here is a figure that could show the structure of where the C/C++ code lives relative to python code and pybind11 binding code more concisely and clearly.
+
 For installation, we recommend you follow the instructions on the pybind11 wiki page [here](https://pybind11.readthedocs.io/en/stable/installing.html)
 
-However, there could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
+There could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
 
 # Add environment variables
 In MsPASS, we are using some environment variable to check or validate the path. For example in SchemaBase class and some pybind11 bundle code, we check if the environment variable `MSPASS_HOME` exists or not to correctly read the YAML file. What you need to do is to run the following command:
@@ -67,9 +69,9 @@ export MSPASS_HOME=/mspass
 
 Here /mspass is an example path. In your case, you should replace it with the absolute path where you download MsPASS through git.
 
-# Running cmake
-First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
-
+# Running cmake[TODO]
+First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional Unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
+```
 cd cxx
 
 mkdir build
@@ -77,10 +79,18 @@ mkdir build
 cd build
 
 ccmake ..
+```
 
-The last command should bring up a curses based terminal window form.  On the first entry type c in the window to do an initial configuration.   When that completes, you may want edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX an appropriate location for your system.   When finished type c in the window.  You will then see output of cmake as it checks for required features and builds unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
-When cmake run successfully in the same top level "build" directory type 
+It's essential that we need to create the `build` directory or some other convenient name to run cmake.
 
+The last command should bring up a curses based terminal window form.  On the first entry type c in the window to do an initial configuration.   When that completes, you may want to edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX to an appropriate location for your system.   When finished type c in the window.  You will then see the output of cmake as it checks for required features and builds Unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
+When cmake run successfully, in the same top-level "build" directory type run
+```
 make
+```
 
-and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.   
+and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.
+
+# How MsPASS compile C/C++ code into .so files
+
+# Recommended debugging approaches in python
