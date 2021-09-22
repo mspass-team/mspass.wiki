@@ -73,15 +73,19 @@ Here /mspass is an example path. In your case, you should replace it with the ab
 First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional Unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
 ```
 cd cxx
-
+```
+```
 mkdir build
-
+```
+```
 cd build
-
+```
+```
 ccmake ..
 ```
+There is a difference between cmake and ccmake and we suggest newbies use ccmake.
 
-It's essential that we need to create the `build` directory or some other convenient name to run cmake.
+It's essential that you need to create the `build` directory or some other convenient name to run cmake.
 
 The last command should bring up a curses based terminal window form.  On the first entry type c in the window to do an initial configuration.   When that completes, you may want to edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX to an appropriate location for your system.   When finished type c in the window.  You will then see the output of cmake as it checks for required features and builds Unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
 When cmake run successfully, in the same top-level "build" directory type run
@@ -94,3 +98,5 @@ and wait for compilation to complete.  As always in compiling a package this may
 # How MsPASS compile C/C++ code into .so files
 
 # Recommended debugging approaches in python
+
+# Troubleshooting
