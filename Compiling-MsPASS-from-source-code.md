@@ -46,24 +46,24 @@ Feel free to report an issue if you are unable to resolve it besides above menti
 In the implementation of MsPASS, we make good use of some open-source libraries in python so that we don’t have to reinvent the wheels. Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy. These packages should be installed through pip beforehand. Users could find these packages in the requirements.txt file.
 
 For installation, uses could simply run the following command by pip
-
+```
 pip install -r requirements.txt
+```
 
 which will recursively install libraries specified and also the dependencies. For users using Anaconda, they could simply replace pip with Anaconda. We suggest anaconda as it includes prebuilt versions of most scientific libraries.
 
-# pybind11 usage and installation
+# pybind11 usage and installation[TODO]
 In MsPASS, we are using pybind11 to bind the C++ code and APIs so that we could access properties and call functions in python. MsPASS uses the pybind11 package to bind C++ or C code for use by the python interpreter. For the present all C/C++ code is bound to a single module we call mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
 
 For installation, we recommend you follow the instructions on the pybind11 wiki page [here](https://pybind11.readthedocs.io/en/stable/installing.html)
 
 However, there could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
 
-#TODO: ## unfinished section
-
 # Add environment variables
 In MsPASS, we are using some environment variable to check or validate the path. For example in SchemaBase class and some pybind11 bundle code, we check if the environment variable `MSPASS_HOME` exists or not to correctly read the YAML file. What you need to do is to run the following command:
-
+```
 export MSPASS_HOME=/mspass
+```
 
 Here /mspass is an example path. In your case, you should replace it with the absolute path where you download MsPASS through git.
 
