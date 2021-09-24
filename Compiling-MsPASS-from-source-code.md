@@ -57,6 +57,8 @@ In MsPASS, we are using pybind11 to bind the C++ code and APIs so that we could 
 
 Here is a figure that could show the structure of where the C/C++ code lives relative to python code and pybind11 binding code more concisely and clearly.
 
+[[https://github.com/haruming/python-exercises/blob/master/pybind11.drawio.png|alt=pybind11]]
+
 For installation, we recommend you follow the instructions on the pybind11 wiki page [here](https://pybind11.readthedocs.io/en/stable/installing.html)
 
 There could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
