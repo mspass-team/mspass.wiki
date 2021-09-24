@@ -102,7 +102,7 @@ and wait for compilation to complete.  As always in compiling a package this may
 2. the .o files are packed with ar into static library files
 3. the .so files are created by linking against the binding code and the .a libraries.
 
-# Recommended debugging approaches in python
+# Recommended debugging approaches in python[TODO]
 First of all, for errors because of incorrect usage, you might need to turn to our [wiki](https://www.mspass.org/index.html) page for reference, which contains the user manual focusing on how we design each concept and feature, and reference manual documenting Python and C++ APIs.
 
 For other bugs and issues that you are unable to resolve, please report them as issues in our GitHub.
