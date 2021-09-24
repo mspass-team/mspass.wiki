@@ -102,3 +102,4 @@ and wait for compilation to complete.  As always in compiling a package this may
 # Recommended debugging approaches in python
 
 # Troubleshooting
+Some issues may happen to users:
