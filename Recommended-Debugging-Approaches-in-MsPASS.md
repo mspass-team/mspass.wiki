@@ -10,5 +10,10 @@ If you would like to debug it by yourself, we suggest that you could follow the 
 
 Then make sure you install pytest beforehand and assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
 
+```
 pytest --cov=mspasspy python/tests/path_to_your_test_case.py
+```
+
 Make sure you type the correct path of the unit test file you would like to run and you would see the result and debug it by yourself.
+
+However, a more convenient and easier approach is make use of pdb, which is like a python version of gdb.
