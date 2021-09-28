@@ -45,7 +45,7 @@ Feel free to report an issue if you are unable to resolve it besides above menti
 # Python Dependencies Installation
 In the implementation of MsPASS, we make good use of some open-source libraries in python so that we don’t have to reinvent the wheels. Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy. These packages should be installed through pip beforehand. Users could find these packages in the requirements.txt file.
 
-For installation, uses could simply run the following command by pip at the root of the MsPASS directory
+For installation, users could simply run the following command by pip at the root of the MsPASS directory
 ```
 pip install -r requirements.txt
 ```
@@ -83,9 +83,8 @@ mkdir build
 cd build
 ```
 ```
-ccmake ..
+cmake ..
 ```
-There is a difference between cmake and ccmake and we suggest newbies use ccmake.
 
 It's essential that you need to create the `build` directory or some other convenient name to run cmake.
 
