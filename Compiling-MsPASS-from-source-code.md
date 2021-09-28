@@ -129,6 +129,8 @@ Then what are .so files? A file with .so file extension is a shared library file
 
 In MsPASS, we use CMake to compile and bundle into .so files so that other programs could link the shared library and call the methods inside. Here is a figure showing how MsPASS organizes the CMake files.
 
+[[https://github.com/haruming/python-exercises/blob/master/cmake.png|alt=cmake]]
+
 1. compiler creates .o files in the build directory
 2. the .o files are packed with ar into static library files
 3. the .so files are created by linking against the binding code and the .a libraries.
