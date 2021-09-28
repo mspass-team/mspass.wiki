@@ -1,6 +1,8 @@
 # Debugging in C++
 There could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
 
+A suggested way to debug in C++ is using gdb.
+
 # Debugging in Python
 First of all, for errors because of incorrect usage, you might need to turn to our wiki page for reference, which contains the user manual focusing on how we design each concept and feature, and reference manual documenting Python and C++ APIs.
 
