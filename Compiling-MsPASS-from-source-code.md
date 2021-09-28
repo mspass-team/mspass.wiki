@@ -20,9 +20,30 @@ where details will vary with your situation - see the above URL link for context
 MsPASS assumes it will be running under some flavor of Unix.  This includes macOS and various flavors of Unix running on all current-generation HPC systems.   This may work on newer versions of Windows that coexist with Ubuntu, but at this writing, it is unknown if that is feasible.  
 
 You will to be sure the system has two things installed before trying to install MsPASS from source code:
-1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems you will be fine if you use any reasonably recent version of the gcc compiler suite.  For macOS, any version of Xcode currently supported by Apple should satisfy this constraint. 
-2.  You will need the cross-platform build system called cmake.  If you do not have it installed already, Here is an open-source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.  On macOS, I (glp) found it necessary to launch the CMake MacOS "Application, which is a GUI front end for CMake on MacOS.  Follow the instructions found by clicking on the Menu item Tools->How to Install for Command Line Use.
-3.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries.   In our experience, the "individual" version is sufficient for development work on a local copy of MsPASS.
+1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems you will be fine if you use any reasonably recent version of the gcc compiler suite.  For MacOS there are complexities discussed in the following section.  
+2.  We use some open source packages that have components written in FORTRAN.  For that reason you will need to have a FORTRAN compiler installed on your local system.  That is another reason MacOS installs are more complicated - Apple does not appear to support FORTRAN in newer releases.
+3.  You will need the cross-platform build system called cmake.  If you do not have it installed already, Here is an open-source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.  On macOS, I (glp) found it necessary to launch the CMake MacOS "Application, which is a GUI front end for CMake on MacOS.  Follow the instructions found by clicking on the Menu item Tools->How to Install for Command Line Use.
+4.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries.   In our experience, the "individual" version is sufficient for development work on a local copy of MsPASS.
+
+## Installing gcc on MacOS
+
+### Intel Processor Machines
+TODO - fill this in later when I do this process on an older machine.
+
+### Installing gcc on ARM64 Mac machines
+
+The newest Apple computers have an optional ARM64 processor. If you aren't sure check the "About this Mac" entry under the Apple icon and if it says "Chip Apple M1" you will have some complexities to deal with.   At the time of this writing (Sept 2021) the procedure here worked, but some of this complexity is likely to disappear as the more ARM64 machines enter the pipeline.   
+
+As in the intel processor case the problem is that the standard Xcode compiler, clang, does not play well with any common fortran compiler.   Hence, we need install the gcc compiler suite including gfortran.  The main complication added to above is that the "homebrew (brew)" command line tool has to be set up as [described here.](https://ourcodeworld.com/articles/read/1393/how-to-solve-homebrew-installation-error-homebrew-is-not-yet-supported-on-arm-processors) Then you can run the following (modified) version of the procedure describe in [this article.](https://ourcodeworld.com/articles/read/1393/how-to-solve-homebrew-installation-error-homebrew-is-not-yet-supported-on-arm-processors):
+```
+arch -x86_64 brew update
+arch -x86_64 brew update
+arch -x86_64 brew upgrade
+arch -x86_64 brew info gcc
+arch -x86_64 brew install gcc
+arch -x86_64 brew cleanup
+```
+That should install the full gcc compiler suite including gfortran.
 
 # Download mspass
 If you haven't already done so, download the source code for mspass from Github.  In a terminal window running a Unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
