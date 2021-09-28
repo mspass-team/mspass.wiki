@@ -52,7 +52,7 @@ pip install -r requirements.txt
 
 which will recursively install libraries specified and also the dependencies. For users using Anaconda, they could simply replace pip with Anaconda. We suggest anaconda as it includes prebuilt versions of most scientific libraries.
 
-# pybind11 usage and installation[TODO]
+# pybind11 usage and installation
 In MsPASS, we are using pybind11 to bind the C++ code and APIs so that we could access properties and call functions in python. MsPASS uses the pybind11 package to bind C++ or C code for use by the python interpreter. For the present all C/C++ code is bound to a single module we call mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
 
 Here is a figure that could show the structure of where the C/C++ code lives relative to python code and pybind11 binding code more concisely and clearly.
@@ -60,8 +60,6 @@ Here is a figure that could show the structure of where the C/C++ code lives rel
 [[https://github.com/haruming/python-exercises/blob/master/pybind11.drawio.png|alt=pybind11]]
 
 For installation, we recommend you follow the instructions on the pybind11 wiki page [here](https://pybind11.readthedocs.io/en/stable/installing.html)
-
-There could be a possibility that you might get an error in the C++ code when using MsPASS, and here is a way you could try to debug and figure it out.
 
 # Add environment variables
 In MsPASS, we are using some environment variable to check or validate the path. For example in SchemaBase class and some pybind11 bundle code, we check if the environment variable `MSPASS_HOME` exists or not to correctly read the YAML file. What you need to do is to run the following command:
@@ -71,7 +69,7 @@ export MSPASS_HOME=/mspass
 
 Here /mspass is an example path. In your case, you should replace it with the absolute path where you download MsPASS through git.
 
-# Running cmake[TODO]
+# Running cmake
 First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional Unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
 ```
 cd cxx
@@ -100,19 +98,6 @@ and wait for compilation to complete.  As always in compiling a package this may
 1. compiler creates .o files in the build directory
 2. the .o files are packed with ar into static library files
 3. the .so files are created by linking against the binding code and the .a libraries.
-
-# Recommended debugging approaches in python[TODO]
-First of all, for errors because of incorrect usage, you might need to turn to our [wiki](https://www.mspass.org/index.html) page for reference, which contains the user manual focusing on how we design each concept and feature, and reference manual documenting Python and C++ APIs.
-
-For other bugs and issues that you are unable to resolve, please report them as issues in our GitHub.
-
-If you would like to debug it by yourself, we suggest that you could follow the way how we write our test cases under python/tests folders. Basically, you could write a function as a unit testcase and test the functionality you would like to in your workflow. Some syntactic sugars in pytest would help if you would like to test some more complex workflows.
-
-Then make sure you install pytest beforehand and assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
-```
-pytest --cov=mspasspy python/tests/path_to_your_test_case.py
-```
-Make sure you type the correct path of the unit test file you would like to run and you would see the result and debug it by yourself.
 
 # Troubleshooting
 Some issues may happen to users:
