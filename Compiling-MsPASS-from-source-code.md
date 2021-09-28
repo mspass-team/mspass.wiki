@@ -28,15 +28,22 @@ You will to be sure the system has two things installed before trying to install
 ## Installing gcc on MacOS
 
 ### Intel Processor Machines
-TODO - fill this in later when I do this process on an older machine.
+If you don't already have "homebrew" installed do so.  There are many sources for how to do that on the web for standard mac machines.   Once you have homebrew installed you need only execute the following commands to install the latest gcc compiler suite:
+```
+brew update
+brew upgrade
+brew info gcc
+brew install gcc
+brew cleanup
+```
+which should install the full gcc compiler suite, including gfortran, on your system. 
 
 ### Installing gcc on ARM64 Mac machines
 
-The newest Apple computers have an optional ARM64 processor. If you aren't sure check the "About this Mac" entry under the Apple icon and if it says "Chip Apple M1" you will have some complexities to deal with.   At the time of this writing (Sept 2021) the procedure here worked, but some of this complexity is likely to disappear as the more ARM64 machines enter the pipeline.   
+The newest Apple computers have an optional ARM64 processor. If you aren't sure check the "About this Mac" entry under the Apple icon and if it says "Chip Apple M1" you will have some complexities to deal with.   At the time of this writing (Sept 2021) the procedure here worked, but some of this complexity is likely to disappear as  more ARM64 machines enter the pipeline.   
 
 As in the intel processor case the problem is that the standard Xcode compiler, clang, does not play well with any common fortran compiler.   Hence, we need install the gcc compiler suite including gfortran.  The main complication added to above is that the "homebrew (brew)" command line tool has to be set up as [described here.](https://ourcodeworld.com/articles/read/1393/how-to-solve-homebrew-installation-error-homebrew-is-not-yet-supported-on-arm-processors) Then you can run the following (modified) version of the procedure describe in [this article.](https://ourcodeworld.com/articles/read/1393/how-to-solve-homebrew-installation-error-homebrew-is-not-yet-supported-on-arm-processors):
 ```
-arch -x86_64 brew update
 arch -x86_64 brew update
 arch -x86_64 brew upgrade
 arch -x86_64 brew info gcc
