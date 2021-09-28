@@ -122,7 +122,7 @@ make
 
 and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.
 
-# How MsPASS compile C/C++ code into .so files[TODO]
+# How MsPASS compile C/C++ code into .so files
 First of all, we need to explain a bit about CMake. Cmake is a tool for managing the build process of software. In other words, it prepares a list of commands to be performed to generate the executable. Under Linux, we usually use CMake to generate a GNU make file which then uses gcc/g++ to compile the C++ source code and create the executable. For those who are newbies to CMake, we recommend that you could start by reading the documentation of CMake first.
 
 Then what are .so files? A file with .so file extension is a shared library file. It contains compiled code that can be linked to a program at run-time. It is the Linux equivalent of a Windows DLL(dynamic link library).
