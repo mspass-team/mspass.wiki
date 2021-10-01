@@ -101,14 +101,8 @@ Here /mspass is an example path. In your case, you should replace it with the ab
 First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional Unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
 ```
 cd cxx
-```
-```
 mkdir build
-```
-```
 cd build
-```
-```
 cmake ..
 ```
 
