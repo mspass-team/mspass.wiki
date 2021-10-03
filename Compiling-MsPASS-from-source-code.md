@@ -1,4 +1,9 @@
 ##  Preliminaries
+Building a local copy requires much work and might encounter unexpected issues from your local machine. Instead, if you would like to test the functionality or debug with MsPASS, we recommend you use the docker image to start a container, which contains all the required libraries and dependencies. All you need to do is install Docker and set up the environment, then running the following command:
+```
+docker pull mspass/mspass:dev
+```
+
 ## When you might want to build a local copy
 Anyone planning serious development with MsPASS aiming to extend the package will find a local copy useful for testing and debugging.  
 Cases of particular note that would benefit from building a local copy are:
