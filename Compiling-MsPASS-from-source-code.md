@@ -12,7 +12,7 @@ These instructions here are aimed primarily at building a local copy that will n
 
 Unless you are a MongoDB expert we recommend local development utilize an instance of MongoDB running in the MsPASS container with docker.   Instructions for launching the MsPASS container and docker are found [here](https://github.com/mspass-team/mspass/wiki/Using-MsPASS-with-Docker).  We note that most will want to run MongoDB mounting a local file system to contain the data files maintained by MongoDB.  Use this incantation found in the URL noted above:
 ```
-docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
+docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind mspass/mspass
 ```
 where details will vary with your situation - see the above URL link for context.   The key point is you can use that step to avoid the painful process of installing MongoDB on your system.  
 
