@@ -67,23 +67,28 @@ which will give you a working copy of the repository.  In the future, we expect 
 # Spark & Dask Installation
 MsPASS uses Spark/Dask to process data in parallel, which means if you are running a local copy, you need to set up Spark or Dask. For the installation, we recommend you follow the instructions on the official website. Since we are using Python to drive the workflow, PySpark is the one we will be using in MsPASS.
 
-For PySpark installation, you could refer to this [page](http://spark.apache.org/docs/latest/api/python/getting_started/install.html). It includes instructions for installing PySpark by using pip, conda, downloading manually, and building from the source.
+For PySpark installation, you could refer to this [page](http://spark.apache.org/docs/latest/api/python/getting_started/install.html). It includes instructions for installing PySpark by using pip, conda, downloading manually, and building from the source.  If you are using anaconda it is wise to use the virtual environment suggested on the installation page.  
 
 For Dask installation, it’s pretty much the same as installing PySpark and [here](https://docs.dask.org/en/latest/install.html) is the link you could refer to.
 
-Normally, installations would not be a trouble for most users if you follow the instructions. However, you might need to configure some files or parameters in your machines before you could run with MsPASS. For example, users who don’t have localhost defined in /etc/hosts in their machines should set the SPARK_LOCAL_IP environment variable to localhost or whatever your hostname is. You might also need to set other environment variables like SPARK_HOME if it is not set properly during installation.
+Those installations procedures should cause no more problem than a typical python package install.   That is, they usually work but previous history of earlier package installs can create problems.   For that reason, we strongly urge you to use conda and a virtual environment or install everything with the "-user" option of pip.  In addition, you might need to configure some files or parameters in your machines before you can run with MsPASS. For example, users who don’t have localhost defined in /etc/hosts in their machines should set the SPARK_LOCAL_IP environment variable to localhost or whatever your hostname is. You might also need to set other environment variables like SPARK_HOME if it is not set properly during installation.
 
-Feel free to report an issue if you are unable to resolve it besides above mentioned.
+Feel free to report an issue if you are unable to resolve to the issue section of github for this package.
 
 # Python Dependencies Installation
-In the implementation of MsPASS, we make good use of some open-source libraries in python so that we don’t have to reinvent the wheels. Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy. These packages should be installed through pip beforehand. Users could find these packages in the requirements.txt file.
+MsPASS is entirely based on open-source packages so the setup process from source code will not encounter any licensing issues.  Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy, scpyy, and obspy.  A convenient way to see the full dependencies is in the file requirements.txt found at the root of the MsPASS source tree.  
 
-For installation, users could simply run the following command by pip at the root of the MsPASS directory
+Rather than install the required packages one by one, users can simply run the following command by pip at the root of the MsPASS directory
 ```
-pip install -r requirements.txt
+pip3 install -r requirements.txt
 ```
 
-which will recursively install libraries specified and also the dependencies. For users using Anaconda, they could simply replace pip with Anaconda. We suggest anaconda as it includes prebuilt versions of most scientific libraries.
+which will recursively install libraries specified and also the dependencies. 
+
+For users using Anaconda, make sure you are running in the right virtual environment and then enter the following similar command:
+```
+conda install --file requirements.txt
+```
 
 # pybind11 usage and installation
 In MsPASS, we are using pybind11 to bind the C++ code and APIs so that we could access properties and call functions in python. MsPASS uses the pybind11 package to bind C++ or C code for use by the python interpreter. For the present all C/C++ code is bound to a single module we call mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
