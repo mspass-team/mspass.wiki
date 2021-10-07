@@ -76,7 +76,7 @@ Those installations procedures should cause no more problem than a typical pytho
 Feel free to report an issue if you are unable to resolve to the issue section of github for this package.
 
 # Python Dependencies Installation
-MsPASS is entirely based on open-source packages so the setup process from source code will not encounter any licensing issues.  Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy, scpyy, and obspy.  A convenient way to see the full dependencies is in the file requirements.txt found at the root of the MsPASS source tree.  
+MsPASS is entirely based on open-source packages so the setup process from source code will not encounter any licensing issues.  Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy.  A convenient way to see the full dependencies is in the file requirements.txt found at the root of the MsPASS source tree.  
 
 Rather than install the required packages one by one, users can simply run the following command by pip at the root of the MsPASS directory
 ```
