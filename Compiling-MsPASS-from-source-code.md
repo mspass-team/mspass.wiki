@@ -8,30 +8,29 @@ docker pull mspass/mspass:dev
 This container is similar to the standard run container with two main additions. First, the container has a number of standard debugging tools including gdb and pdb.  Secondly, the C++ code in this container is build in debug mode so debugging the C++ code with gdb using line numbers and symbols is possible.  
 
 ## When you might want to build a local copy
-Anyone planning serious development with MsPASS aiming to extend the package will find a local copy useful for testing and debugging.  
-Cases of particular note that would benefit from building a local copy are:
+Anyone planning serious development with MsPASS aiming to extend the package will find a local copy useful for testing and debugging.  Cases of particular note that would benefit from building a local copy are:
 
 1. If you want to use tools that are not part of the standard development docker container you will definitely find building
-local copy helpful.  For example, if you use any IDE for python development you will likely find it faster to prototype new algorithms by building a local copy.
+a local copy helpful.  For example, if you use any IDE for python development you will likely find it faster to prototype new algorithms by building a local copy.
 2.  If you are aiming to adapt a set of legacy code in a compiled language (i.e. C/C++ or FORTRAN) working with a local copy will almost certainly be advantageous.   
 
-## Limitations
-These instructions here are aimed primarily at building a local copy that will not use the parallel schedulers (i.e. Spark and DASK).  In general, we recommend developing prototype processing functions that can be reduced to a python function call that implements the algorithm.  We show in related documentation how to parallelize any such function with Spark or Dask and to use MsPASS decorators to add additional MsPASS features. 
+## Development Order
+If you are working on a new algorithm to be used with MsPASS we recommend you do initial prototyping of the algorithm as a python function.  Best practice is to design a test script to drive the function initially without the baggage of interacting with MongoDB and one of the parallel schedulers (spark or dask).  
 
-Unless you are a MongoDB expert we recommend local development utilize an instance of MongoDB running in the MsPASS container with docker.   Instructions for launching the MsPASS container and docker are found [here](https://github.com/mspass-team/mspass/wiki/Using-MsPASS-with-Docker).  We note that most will want to run MongoDB mounting a local file system to contain the data files maintained by MongoDB.  Use this incantation found in the URL noted above:
+When you are confident your function is stable or when the function needs to utilize MongoDB you should consider a stage of testing without using the parallel schedulers.  Unless you are a MongoDB expert, for local development we recommend local utilizing an instance of MongoDB running in the MsPASS container with docker.   Instructions for launching the MsPASS container and docker are found [here](https://github.com/mspass-team/mspass/wiki/Using-MsPASS-with-Docker).  We note that most will want to run MongoDB mounting a local file system to contain the data files maintained by MongoDB.  Use this incantation found in the URL noted above:
 ```
 docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind mspass/mspass
 ```
-where details will vary with your situation - see the above URL link for context.   The key point is you can use that step to avoid the painful process of installing MongoDB on your system.  
+where details will vary with your situation - see the above URL link for context.   The key point is you can use that step to avoid the painful process of installing MongoDB on your system.  We also emphasize MongoDB can be run from the container for both local serial and parallel jobs.  
 
 ## Requirements
 MsPASS assumes it will be running under some flavor of Unix.  This includes macOS and various flavors of Unix running on all current-generation HPC systems.   This may work on newer versions of Windows that coexist with Ubuntu, but at this writing, it is unknown if that is feasible.  
 
-You will to be sure the system has two things installed before trying to install MsPASS from source code:
-1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems you will be fine if you use any reasonably recent version of the gcc compiler suite.  For MacOS there are complexities discussed in the following section.  
-2.  We use some open source packages that have components written in FORTRAN.  For that reason you will need to have a FORTRAN compiler installed on your local system.  That is another reason MacOS installs are more complicated - Apple does not appear to support FORTRAN in newer releases.
-3.  You will need the cross-platform build system called cmake.  If you do not have it installed already, Here is an open-source package available [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.  On macOS, I (glp) found it necessary to launch the CMake MacOS "Application, which is a GUI front end for CMake on MacOS.  Follow the instructions found by clicking on the Menu item Tools->How to Install for Command Line Use.
-4.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries.   In our experience, the "individual" version is sufficient for development work on a local copy of MsPASS.
+You will need to be sure the system has the following elements installed before trying to install MsPASS from source code:
+1. A C++ compiler that supports the C++17 and higher standards.   Unless you have something really ancient this C++17 standard should automatically be supported.  On linux systems that will not be a problem if you use any reasonably recent version of the gcc compiler suite.  For MacOS there are complexities discussed in the following section.  
+2.  We use some open source packages that have components written in FORTRAN.  For that reason you will need to have a FORTRAN compiler installed on your local system.  That is another reason MacOS installs are more complicated - Apple clang does not appear to support FORTRAN in newer releases.
+3.  You will need the cross-platform build system called cmake.  If you do not have it installed already, it can be downloaded [here](https://cmake.org/)  There are binary packages available for most flavors of modern unix and MacOS   In the worst case it can be built from source code.  On macOS, I (glp) found it necessary to launch the CMake MacOS "Application" icon, which is a GUI front end for CMake on MacOS.  Follow the instructions found by clicking on the Menu item Tools->How to Install for Command Line Use.  If all goes well that process will add directory where the cmake command line tool is installed to your shell path.
+4.  You will need to be running a version of python 3.  MsPASS will not work with a python 2 interpreter.  We suggest anaconda as it includes prebuilt versions of most scientific libraries, but we recommend you still use pip3 as the package manager even if you install anaconda.   In our experience, the "individual" version is sufficient for development work on a local copy of MsPASS.
 
 ## Installing gcc on MacOS
 
@@ -68,13 +67,13 @@ git clone git@github.com:mspass-team/mspass.git
 which will give you a working copy of the repository.  In the future, we expect to have formal releases and this procedure will change.
 
 # Spark & Dask Installation
-MsPASS uses Spark/Dask to process data in parallel, which means if you are running a local copy, you need to set up Spark or Dask. For the installation, we recommend you follow the instructions on the official website. Since we are using Python to drive the workflow, PySpark is the one we will be using in MsPASS.
+MsPASS uses Spark/Dask to process data in parallel, which means if you are running a local copy, you need to set up Spark and/or Dask if you are going to be do a local test with the parallel schedulers. For the installation, we recommend you follow the instructions on the official website. Since we are using Python to drive the workflow, PySpark is the one we will be using in MsPASS.  
 
-For PySpark installation, you could refer to this [page](http://spark.apache.org/docs/latest/api/python/getting_started/install.html). It includes instructions for installing PySpark by using pip, conda, downloading manually, and building from the source.  If you are using anaconda it is wise to use the virtual environment suggested on the installation page.  
+For PySpark installation, you could refer to this [page](http://spark.apache.org/docs/latest/api/python/getting_started/install.html). It includes instructions for installing PySpark by using pip, conda, downloading manually, and building from the source.  We do not currently recommend using anaconda with macos as we have had issues getting the components to play together.  
 
 For Dask installation, it’s pretty much the same as installing PySpark and [here](https://docs.dask.org/en/latest/install.html) is the link you could refer to.
 
-Those installations procedures should cause no more problem than a typical python package install.   That is, they usually work but previous history of earlier package installs can create problems.   For that reason, we strongly urge you to use conda and a virtual environment or install everything with the "-user" option of pip.  In addition, you might need to configure some files or parameters in your machines before you can run with MsPASS. For example, users who don’t have localhost defined in /etc/hosts in their machines should set the SPARK_LOCAL_IP environment variable to localhost or whatever your hostname is. You might also need to set other environment variables like SPARK_HOME if it is not set properly during installation.
+Those installations procedures should cause no more problem than a typical python package install.   That is, they usually work but if you have worked with python you will be familiar with the issue of incompatible modules by different already installed packages.   For that reason, we strongly urge you to install pyspark and/or dask with the  "-user" option of pip.  In addition, you might need to configure some files or parameters in your machines before you can run with MsPASS. For example, users who don’t have localhost defined in /etc/hosts in their machines should set the SPARK_LOCAL_IP environment variable to localhost or whatever your hostname is. You might also need to set other environment variables like SPARK_HOME if it is not set properly during installation.
 
 Feel free to report an issue if you are unable to resolve to the issue section of github for this package.
 
