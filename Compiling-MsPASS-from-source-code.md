@@ -128,6 +128,17 @@ make
 
 and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.
 
+# Install MsPASS
+The final step is to install python components using pip3. The way we set up MsPASS is the setup.py file. The setup.py file is what describes our package, and tells setuptools how to package, build and install it. It is python code, so you can add anything custom you need to it. What setup.py would do are:
+1. version and package metadata
+2. include a list of packages, dependencies, and other files
+3. specify a list of extensions to be compiled.
+Users can simply run the following command by pip at the root of the MsPASS directory to install MsPASS:
+```
+pip3 install ./ -v
+```
+This would take a bit of time to compile and build the python components.
+
 # How MsPASS compile C/C++ code into .so files
 First of all, we need to explain a bit about CMake. Cmake is a tool for managing the build process of software. In other words, it prepares a list of commands to be performed to generate the executable. Under Linux, we usually use CMake to generate a GNU make file which then uses gcc/g++ to compile the C++ source code and create the executable. For those who are newbies to CMake, we recommend that you could start by reading the documentation of CMake first.
 
