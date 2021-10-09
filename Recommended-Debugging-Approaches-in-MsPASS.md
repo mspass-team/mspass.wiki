@@ -67,3 +67,21 @@ pytest --cov=mspasspy python/tests/path_to_your_test_case.py
 Make sure you type the correct path of the unit test file you would like to run and you would see the result and debug it by yourself.
 
 However, a more convenient and easier approach is make use of pdb, which is like a python version of gdb.
+
+The module pdb defines an interactive source code debugger for Python programs. It supports setting (conditional) breakpoints and single stepping at the source line level, inspection of stack frames, source code listing, and evaluation of arbitrary Python code in the context of any stack frame. It also supports post-mortem debugging and can be called under program control. By default, it's installed as a package when you install python.
+
+There are two ways you could use pdb.
+
+1. non-invasive:
+```
+python3 -m pdb filename.py
+```
+In this way, you don't need to modify the source code and debug the program under terminal
+
+2. invasive:
+```
+import pdb;pdb.set_trace()
+```
+In this way, you have to add the debugging instructions in the program you would like to debug, such as the database APIs in our python components, then run your program normally.
+
+For more debugging information, you could refer to the [pdb](https://docs.python.org/3/library/pdb.html) documentation.
