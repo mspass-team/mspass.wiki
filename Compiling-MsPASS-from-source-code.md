@@ -128,7 +128,7 @@ make
 
 and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.
 
-# Install MsPASS
+# Install Python Components
 The final step is to install python components using pip3. The way we set up MsPASS is the setup.py file. The setup.py file is what describes our package, and tells setuptools how to package, build and install it. It is python code, so you can add anything custom you need to it. What setup.py would do are:
 1. version and package metadata
 2. include a list of packages, dependencies, and other files
