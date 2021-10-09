@@ -9,7 +9,7 @@ Next, you have to set the default_build_type to be `Debug` to allow cmake to com
 
 After compiling and linking the source code, you would obtain some target binaries and they are executables. Then you could run gdb or lldb to debug the code. We recommend you could follow the test files in the cxx/test folder. We use ctest to test the functionality of our C++ code, but you could write your custom test file and debug the functionality on your own.
 
-gdb offers a big list of commands, however, the following commands are the ones used most frequently(cited from [here](https://www.tutorialspoint.com/gnu_debugger/gdb_commands.htm)):
+gdb offers a big list of commands, however, the following commands [cited](https://www.tutorialspoint.com/gnu_debugger/gdb_commands.htm) are the ones used most frequently:
 
 b main - Puts a breakpoint at the beginning of the program
 
