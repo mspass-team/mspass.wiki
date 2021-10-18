@@ -67,7 +67,7 @@ git clone git@github.com:mspass-team/mspass.git
 which will give you a working copy of the repository.  In the future, we expect to have formal releases and this procedure will change.
 
 # Spark & Dask Installation
-MsPASS uses Spark/Dask to process data in parallel, which means if you are running a local copy, you need to set up Spark and/or Dask if you are going to be do a local test with the parallel schedulers. For the installation, we recommend you follow the instructions on the official website. Since we are using Python to drive the workflow, PySpark is the one we will be using in MsPASS.  
+MsPASS uses Spark/Dask to process data in parallel, which means if you are running a local copy, you need to set up Spark and/or Dask if you are going to be do a local test with the parallel schedulers. For the installation, we recommend you follow the instructions on the official website. Since we are using Python to drive the workflow, PySpark is the one we will be using in MsPASS.  Dask has not such complication because it is a pure python package.
 
 For PySpark installation, you could refer to this [page](http://spark.apache.org/docs/latest/api/python/getting_started/install.html). It includes instructions for installing PySpark by using pip, conda, downloading manually, and building from the source.  We do not currently recommend using anaconda with macos as we have had issues getting the components to play together.  
 
@@ -78,7 +78,7 @@ Those installations procedures should cause no more problem than a typical pytho
 Feel free to report an issue if you are unable to resolve to the issue section of github for this package.
 
 # Python Dependencies Installation
-MsPASS is entirely based on open-source packages so the setup process from source code will not encounter any licensing issues.  Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy.  A convenient way to see the full dependencies is in the file requirements.txt found at the root of the MsPASS source tree.  
+MsPASS is based entirely on open-source packages so the setup process from source code should not encounter any licensing issues.  Also, we rely on some widely used python libraries in data processing and engineering in seismology like numpy and obspy.  A convenient way to see the full dependencies inspect the file called requirements.txt found at the root of the MsPASS source tree.  
 
 Rather than install the required packages one by one, users can simply run the following command by pip at the root of the MsPASS directory
 ```
@@ -93,35 +93,38 @@ conda install --file requirements.txt
 ```
 
 # pybind11 usage and installation
-In MsPASS, we are using pybind11 to bind the C++ code and APIs so that we could access properties and call functions in python. MsPASS uses the pybind11 package to bind C++ or C code for use by the python interpreter. For the present all C/C++ code is bound to a single module we call mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
+In MsPASS, we are using pybind11 to bind the C++ code to be used with python. For the present all C/C++ code is bound to a set of modules with the prefix mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
 
-Here is a figure that could show the structure of where the C/C++ code lives relative to python code and pybind11 binding code more concisely and clearly.
+Here is a figure that illustrates the structure of where the C/C++ code is found in the directoy tree relative to python code and the pybind11 binding code.
 
 [[https://github.com/haruming/python-exercises/blob/master/pybind11.drawio.png|alt=pybind11]]
 
-For installation, we recommend you follow the instructions on the pybind11 wiki page [here](https://pybind11.readthedocs.io/en/stable/installing.html)
+The pybind code should be installed automatically as part of the cmake process described below.
 
 # Add environment variables
-In MsPASS, we are using some environment variable to check or validate the path. For example in SchemaBase class and some pybind11 bundle code, we check if the environment variable `MSPASS_HOME` exists or not to correctly read the YAML file. What you need to do is to run the following command:
+In MsPASS, we are using some environment variable to check or validate the path. For example in the SchemaBase class and some C++ functions bound with pybind11.  The ShemaClass, for exaple, checks if the environment variable `MSPASS_HOME` exists and uses it to read the YAML file defining the specified schema. bash users should run the following command:
 ```
 export MSPASS_HOME=/mspass
 ```
-
-Here /mspass is an example path. In your case, you should replace it with the absolute path where you download MsPASS through git.
+while csh/tcsh users would use
+```
+setenv MSPASS_HOME /mspass
+```
+Here in both cases /mspass is an example path. In your case, you should replace it with the absolute path where you downloaded MsPASS through git.
 
 # Running cmake
-First, the user should recognize that we use cmake as a configuration tool.  You will use the traditional Unix make utility to drive compilation and linking needed to build MsPASS from the source code you just downloaded.   We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window:
+First, the user should recognize that we use cmake as a configuration tool.  The configuration files run cmake in a mode where it generates unix makefiles that are used to drive the final compilation and linking.  We use a common organization for larger packages in which we keep the source code isolated from the binaries.   We recommend calling the top of this tree "build" and placing it at the top of the mspass source code tree.  Specifically, assuming your shell is at the top of the mspass tree (i.e. in the mspass directory) type the following into your terminal window to use cmake to configure the build:
 ```
 cd cxx
 mkdir build
 cd build
-cmake ..
+ccmake ..   # cmake can also be used but it will use a default configuration you may not want
 ```
 
-It's essential that you need to create the `build` directory or some other convenient name to run cmake.
+It's essential that you create the `build` directory or some other convenient name to run cmake as cmake will create a series of subdirectories under build that define the build configuration and are used to hold the compiled libraries.
 
 The last command should bring up a curses based terminal window form.  On the first entry type c in the window to do an initial configuration.   When that completes, you may want to edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX to an appropriate location for your system.   When finished type c in the window.  You will then see the output of cmake as it checks for required features and builds Unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
-When cmake run successfully, in the same top-level "build" directory type run
+When cmake completes successfully, in the same top-level "build" directory type run
 ```
 make
 ```
@@ -129,20 +132,22 @@ make
 and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.
 
 # Install Python Components
-The final step is to install python components using pip3. The way we set up MsPASS is the setup.py file. The setup.py file is what describes our package, and tells setuptools how to package, build and install it. It is python code, so you can add anything custom you need to it. What setup.py would do are:
-1. version and package metadata
+The final step is to install python components using pip3. The way we set up MsPASS is with a setup.py file. The setup.py file is what describes our package, and tells setuptools how to package, build and install it. It is python code, so you can add anything custom you need to it. What setup.py does is the following:
+1. define version and package metadata
 2. include a list of packages, dependencies, and other files
 3. specify a list of extensions to be compiled.
 Users can simply run the following command by pip at the root of the MsPASS directory to install MsPASS:
 ```
-pip3 install ./ -v
+pip3 install --user ./ -v
 ```
-This would take a bit of time to compile and build the python components.
+If you have root access and are building MsPASS on a machine used only by yourself, you can drop the --user flag.  The --user flag causes the package to be installed under ~/.local so it will only effect your personal environment. 
+
+Depending on the machine, it can take several minutes to compile and build the entire package.
 
 # How MsPASS compile C/C++ code into .so files
-First of all, we need to explain a bit about CMake. Cmake is a tool for managing the build process of software. In other words, it prepares a list of commands to be performed to generate the executable. Under Linux, we usually use CMake to generate a GNU make file which then uses gcc/g++ to compile the C++ source code and create the executable. For those who are newbies to CMake, we recommend that you could start by reading the documentation of CMake first.
+First of all, we need to explain a bit about CMake. Cmake is a tool for managing the build process of software. In other words, it prepares a list of commands to be performed to generate the executable. Under Linux, we usually use CMake to generate a GNU make file which then uses gcc/g++ to compile the C++ source code and create the executable. For those who are newbies to CMake, there is extensive documentation online for CMake.   We note, however, that like many generic packages it is easy to be overcome by information overload from the core documentation.  Like many modern large packages the best advice is to examine our CMakeList.txt configuration files in the directory chain and use the manual to explain some of the incantations required to make it work.  
 
-Then what are .so files? A file with .so file extension is a shared library file. It contains compiled code that can be linked to a program at run-time. It is the Linux equivalent of a Windows DLL(dynamic link library).
+The cmake/make process and the related setup.py file create a set of unix ".so" files that are what the python interpreter loads when you issue an "import mspasspy.ccore.XXX" command in python.  Then what are .so files? A file with .so file extension is a shared library file. It contains compiled code that can be dynamically loaded and linked to a program at run-time. Windows uses this same concept in what Microsoft calls a DLL (dynamic link library).
 
 In MsPASS, we use CMake to compile and bundle into .so files so that other programs could link the shared library and call the methods inside. Here is a figure showing how MsPASS organizes the CMake files.
 
