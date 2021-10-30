@@ -123,13 +123,22 @@ ccmake ..   # cmake can also be used but it will use a default configuration you
 
 It's essential that you create the `build` directory or some other convenient name to run cmake as cmake will create a series of subdirectories under build that define the build configuration and are used to hold the compiled libraries.
 
-The last command should bring up a curses based terminal window form.  On the first entry type c in the window to do an initial configuration.   When that completes, you may want to edit some of the configuration parameters, but you will almost certainly want to change CMAKE_INSTALL_PREFIX to an appropriate location for your system.   When finished type c in the window.  You will then see the output of cmake as it checks for required features and builds Unix makefiles.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
-When cmake completes successfully, in the same top-level "build" directory type run
+The last command should bring up a curses based terminal window form.   On the first entry type c in the window to do an initial configuration. When that completes, you may want to edit some of the configuration parameters.   If you need to access the C/C++ include files and static libraries, you will almost certainly want to change CMAKE_INSTALL_PREFIX to an appropriate location for your system.  The default install location is /usr/local which nearly always requires root access and is often a bad idea anyway because so many open source packages default to that location and it can get bloated.  
+
+When finished defining the configuration again type c in the window and then g to "generate" the configuration.  You will then see the output of cmake as it checks for required features and builds Unix makefiles.  This step can take awhile as it usually needs to download and compile several large open source packages.  If it fails you will need to do the usual sorting through the error log to troubleshoot the problem. 
+
+When cmake or ccmake completes successfully, in the same top-level "build" directory type run
 ```
 make
 ```
 
 and wait for compilation to complete.  As always in compiling a package this may require some troubleshooting if anything fails.
+
+If you are going to be compiling your own C/C++ code or want to link the the C/C++ libraries of MsPASS you will need to to make sure you have  CMAKE_INSTALL_PREFIX set to an appropriate directory and then in the build directory type
+```
+make install
+```
+That will install the following standard directories under the directory CMAKE_INSTALL_PREFIX defines:  (a) *include* will contain the include files needed for C/C++ compilations, (b) *lib* contains static libraries (unix ".a" files) you can use to link C/C++ programs that need to use MsPASS libraries, and (c) *data* contains default yaml and pf data files used by some MsPASS modules. 
 
 # Install Python Components
 The final step is to install python components using pip3. The way we set up MsPASS is with a setup.py file. The setup.py file is what describes our package, and tells setuptools how to package, build and install it. It is python code, so you can add anything custom you need to it. What setup.py does is the following:
