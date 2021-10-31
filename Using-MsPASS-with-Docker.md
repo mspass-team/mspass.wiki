@@ -37,7 +37,7 @@ Now you need to make a decision about where you will be storing data on your loc
 
 To start MongoDB `cd` to the `DBDIR` you have chosen, and use this command to start the MongoDB server: 
 
-    docker run --name MsPASS -d --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
+    docker run --name MsPASS -d --mount src=`pwd`,target=/home,type=bind mspass/mspass
 
 * The `--name` option will give the container under it will run the name `MsPASS`. 
 * The `-d` option will let the container run as a daemon so that the process will be kept in the background. 
@@ -45,7 +45,7 @@ To start MongoDB `cd` to the `DBDIR` you have chosen, and use this command to st
 
 Alternatively, if you are doing development or want to use MongoDB for another purpose you may want to be access MongoDB server from outside of the docker container.  If so, use the following command:
 
-    docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind wangyinz/mspass
+    docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind mspass/mspass
 
 The only difference from the above is we add the  `-p 27017:27017` arguments to map host port 27017 to the container's port 27017. Note that 27017 is the default communications port for MongoDB. If there are collisions with port 27017 on the host change the first port number (e.g. to use port 9999 on the host use `-p 9999:27017`.)
 ## Testing setup
