@@ -1,75 +1,48 @@
-On machines that have Singularity setup. Use the following command to build the image as `mspass.simg` in current directory:
+# Introduction to Singularity
+## What’s Singularity
+Singularity is a container implementation that runs on HPC cluster environments. Singularity provides similar features as Docker, and can handle the “escalated privilege” issue of Docker. Singularity is compatible with Docker containers, which means that one can develop the container in Docker, and use Singularity as the runtime on HPC clusters. 
 
-    singularity build mspass.simg docker://wangyinz/mspass
+## Getting Started with Singularity
+In this section, we will walk through the steps of building a singularity container. Unless otherwise noted, the following commands and outputs are run on the [stampede](https://www.tacc.utexas.edu/systems/stampede2) cluster of TACC. 
 
-# Getting MongoDB Running with Singularity on a Single Node
+### Building A Singularity Image from Docker
+Singularity is compatible with docker container, which is a more widely-used implementation. So we would recommend building a singularity image from docker.
 
-Before starting the MongoDB server, please make sure you have a dedicated directory created for the database files. Here we assume that to be `./data`. The command to start the mongoDB server for localhost only is:
+First of all, use the following command to load the singularity module on HPC system:
 
-    singularity exec mspass.simg mongod --dbpath ./data --logpath ./log --fork
+`module load tacc-singularity`
 
-* The `--dbpath` and `--logpath` options of `mongod` specify where to keep the database files and logs.
-* The `--fork` will let the MongoDB server process running in the background.
+Then, execute:
 
-Then, launch the client locally with:
+`singularity build mspass.simg docker://wangyinz/mspass`
 
-    singularity exec mspass.simg mongo
+The command above will build a Singularity container corresponding to the latest released MsPass docker container, and save to mspass.simg in the current directory.
 
-To stop the MongoDB server, type the following command in the mongo shell:
+For development purposes, one may want to build an image from a customized docker image. If your HPC environment supports docker runtime, you can follow these instructions to build a customized singularity image:
 
-    use admin
-    db.shutdownServer()
+```
+docker build -t local/mspass_dev .	# Build the docker image from Dockerfile
 
-# Getting MongoDB Running with Singularity on Multiple Nodes
+singularity build mspass.simg docker-daemon://local/mspass_dev
+```
 
-First, request a interactive session with more than one node. Below we assume the hostname (output of the `hostname` command) of the two nodes requested are `node-1` and `node-2`. Please make sure to change the names according to your system setup.
+However, if the HPC environment doesn’t support docker (like TACC), one can first build the docker image on a local machine, and pack it into a tar file using:
 
-Assuming we want to have the MongoDB server running on `node-1`, for a remote client to connect, start the server with:
+`docker save -o mspass_dev.tar local/mspass_dev		# Dump the docker image to a tar file on local machine`
 
-    singularity exec mspass.simg mongod --dbpath ./data --logpath ./log --fork --bind_ip_all
+Then, transport this tar file to an HPC machine using scp or other protocols. To build the singularity image from a docker tar file, use:
 
-* `--bind_ip_all` will bind the MongoDB server to all IPv4 addresses, so it can be accessed from another node.
+`singularity build mspass_dev.simg docker-archive://mspass_dev.tar`
 
-To launch the client from `node-2`, simply `ssh node-2` to get to that node and then:
+### Sandbox Mode
+The approach described above produces images in Singularity Image File (SIF) format. SIF images are read-only and suitable for production. However, you might want to make changes on the image frequently. In such a case, you can add --sandbox option to build command to create a writable directory for interactive development. For example:
 
-    singularity exec mspass.simg mongo --host node-1
+`singularity build --sandbox mspass_dev.simg docker-archive://mspass_dev.tar`
 
-It will connect to the MongoDB server running on `node-1`.
+### Running a singularity container
+After the image is created, launch the container with:
 
-To stop the MongoDB server, type the following command in mongo shell on `node-1`:
+```singularity run mspass_dev.simg```
 
-    use admin
-    db.shutdownServer()
+Similar to Docker, the Singularity executes the ENTRYPOINT script in the container when initiated by the run command. In the mspass image, the entrypoint script is stored in usr/sbin/start-mspass.sh. You can refer to the code [here](https://github.com/mspass-team/mspass/blob/master/scripts/start-mspass.sh). The application run in the container is determined by the environment variables passed to it. Without specifying, the container will run all facilities (scheduler, worker, db) in it, as a standalone node. For instructions on setting up roles for containers, please refer to the following sections.
 
-# Getting Spark and MongoDB Running with Singularity on Multiple Nodes
-
-Assume the two nodes requested in a interactive session are `node-1` and `node-2`. To launch the Spark master and the MongoDB server on `node-1`, use the following command on node one:
-
-    singularity run mspass.simg &
-    
-This will require a `data` directory already created at current directory. It will also create the log files of Spark master and MongoDB in current directory. The `&` will let the servers running in the background.
-
-To launch a Spark worker on `node-2`, first `ssh node-2`, and then run
-
-    singularity exec mspass.simg bash -c 'export SPARK_MASTER=node-1; \
-        export SPARK_LOG_DIR=path_to_current_dir; \
-        export SPARK_WORKER_DIR=path_to_current_dir; \
-        $SPARK_HOME/sbin/start-slave.sh spark://$SPARK_MASTER:$SPARK_MASTER_PORT'
-
-You will need to specify three environment variables: `SPARK_MASTER`, `SPARK_LOG_DIR`, and `SPARK_WORKER_DIR` in this version. 
-
-To test the setup with the Pi calculation example, use the following command on either `node-1` or `node-2`:
-
-    singularity exec mspass.simg /usr/local/spark/bin/run-example --master spark://node-1:7077 SparkPi 10
-
-Each run will create a directory named as `app-X-X`, which contains the files such as stderr. 
-
-The MongoDB can be accessed in the same way as described above.
-
-To launch the Python shell with pyspark, use:
-
-    singularity exec mspass.simg pyspark \
-        --conf "spark.mongodb.input.uri=mongodb://node-1/test.myCollection?readPreference=primaryPreferred" \
-        --conf "spark.mongodb.output.uri=mongodb://node-1/test.myCollection" \
-        --conf "spark.master=spark://node-1:7077" \
-        --packages org.mongodb.spark:mongo-spark-connector_2.11:2.4.1 
