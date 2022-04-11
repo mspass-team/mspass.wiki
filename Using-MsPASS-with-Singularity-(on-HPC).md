@@ -67,7 +67,7 @@ In this part, we introduce how to manually run each application with Singularity
 
 ### Running MongoDB with Singularity
 
-** MongoDB Single Node Server **
+**MongoDB Single Node Server**
 
 Before starting a MongoDB server, please make sure you have a dedicated directory created for the database files. Here we assume that to be ./data. The command to start the mongoDB server for localhost only is:
 ```
@@ -88,7 +88,7 @@ use admin
 db.shutdownServer()
 ```
 
-** MongoDB Shared Cluster Server **
+**MongoDB Shared Cluster Server**
 
 Sharding is a method for distributing data across multiple nodes. MsPass supports sharding for mongodb server to improve the performance. A sharding mongodb cluster consists of 3 components: query router, config server and shards. For more information, please refer to (MongoDB Sharding)[https://www.mongodb.com/docs/manual/sharding/#:~:text=Sharding%20is%20a%20method%20for,capacity%20of%20a%20single%20server.].
 
@@ -126,7 +126,7 @@ The example above shards the DATABASE.COLLECTION with a hashed shared key on the
 
 ### Running Dask with Singularity
 
-** Starting a Dask Scheduler **
+**Starting a Dask Scheduler**
 
 To start a dask scheduler on node-0, use:
 ```
@@ -135,7 +135,7 @@ singularity exec mspass.simg dask-scheduler --port 8786
 You might want to collect the log output of dask-scheduler by adding 
 `> ./dask_scheduler_log 2>&1 & ` at the end of the command.
 
-** Starting a Dask Worker Node ** 
+**Starting a Dask Worker Node** 
 
 Before starting a dask worker node, make sure you have created a directory to store the runtime data for dask. Here we assume that to be ./dask_worker_dir. The command to start a worker node is:
 ```
@@ -165,7 +165,7 @@ singularity exec mspass.simg pyspark \
 --packages org.mongodb.spark:mongo-spark-connector_2.12:3.0.0
 ```
 
-### Getting MongoDB, Dask/Spark Running Using Entrypoint
+### Getting MongoDB, Dask/Spark Running Using Entrypoint Script
 In addition to using the Singularity exec command to launch and configure each component, MsPass container supports another simple approach: Entrypoint.
 
 The entrypoint script contains all the commands for setting up and starting MongoDB and Dask/Spark. Users only need to configure some variables before running the script. However, for users who want to customize the configuration for each component, they can still launch all components in the approach described in the last section.
@@ -180,7 +180,7 @@ shard: A MongoDB shard node running a shard replica, only necessary for a distri
 scheduler: A scheduler node for Dask/Spark, users need to specify $MSPASS_SCHEDULER before running to determine whether dask or spark will be in use
 worker: A worker node for Dask/Spark, users need to specify $MSPASS_SCHEDULER before running
 frontend: A jupyter notebook instance, usually runned in the same machine as db/dbmanager
-all: Default value, it starts MsPass system on a standalone machine, running a MongoDB server, a scheduler, a worker, and a jupyter frontend instance.
+all: Default value, it starts MsPass system on a standalone machine, running a MongoDB server, a scheduler, a worker, and a jupyter frontend instance
 ```
 
 To launch one certain role for MsPass, first set the SINGULARITYENV_MSPASS_ROLE environment variable, then start the singularity instance using singularity run command.
@@ -190,7 +190,7 @@ SINGULARITYENV_MSPASS_ROLE=all;
 singularity run mspass.simg
 ```
 
-For more information on the usage of entrypoint script, please refer to the source code (here)[https://github.com/mspass-team/mspass/blob/master/scripts/start-mspass.sh]. Some other important environment variables are listed below:
+For more information on the usage of entrypoint script, please refer to the source code [here](https://github.com/mspass-team/mspass/blob/master/scripts/start-mspass.sh). Some other important environment variables are listed below:
 ```
 SINGULARITYENV_MSPASS_WORK_DIR: The directory that stores worker’s runtime data
 SINGULARITYENV_MSPASS_SCHEDULER_ADDRESS: The IP Address of the scheduler node
@@ -198,4 +198,4 @@ SINGULARITYENV_MSPASS_DB_PATH: The directory that stores mongodb data, should be
 SINGULARITYENV_MSPASS_DB_ADDRESS: The IP Address of the mongodb server
 ```
 
-More example can be found in (distributed_node)[https://github.com/mspass-team/mspass/blob/master/scripts/tacc_examples/distributed_node.sh] and (single_node)[https://github.com/mspass-team/mspass/blob/master/scripts/tacc_examples/single_node.sh].
+More examples can be found in [distributed_node.sh](https://github.com/mspass-team/mspass/blob/master/scripts/distributed_node.sh) and [single_node](https://github.com/mspass-team/mspass/blob/master/scripts/tacc_examples/single_node.sh).
