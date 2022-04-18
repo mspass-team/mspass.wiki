@@ -90,7 +90,7 @@ db.shutdownServer()
 
 **MongoDB Shared Cluster Server**
 
-Sharding is a method for distributing data across multiple nodes. MsPass supports sharding for mongodb server to improve the performance. A sharding mongodb cluster consists of 3 components: query router, config server and shards. For more information, please refer to (MongoDB Sharding)[https://www.mongodb.com/docs/manual/sharding/#:~:text=Sharding%20is%20a%20method%20for,capacity%20of%20a%20single%20server.].
+Sharding is a method for distributing data across multiple nodes. MsPass supports sharding for mongodb server to improve the performance. A sharding mongodb cluster consists of 3 components: query router, config server and shards. For more information, please refer to [MongoDB Sharding](https://www.mongodb.com/docs/manual/sharding/#:~:text=Sharding%20is%20a%20method%20for,capacity%20of%20a%20single%20server.).
 
 Normally, we build the config server and query router on the same machine (master node). Assume we want to run the config server and query router on node-0, and shards on other nodes (node-1, node-2, … node-n):
 
@@ -121,7 +121,7 @@ After the sharded cluster is deployed, one can shard the target collections by e
 singularity exec mspass.simg mongo --host node-0 --port 27017 --eval "sh.shardCollection(\"DATABASE.COLLECTION}\", { INDEX: \"hashed\"})"
 ```
 
-The example above shards the DATABASE.COLLECTION with a hashed shared key on the INDEX field. For more detailed information and instructions on sharding a collection, please refer to the manual (here)[https://www.mongodb.com/docs/manual/reference/method/sh.shardCollection/].
+The example above shards the DATABASE.COLLECTION with a hashed shared key on the INDEX field. For more detailed information and instructions on sharding a collection, please refer to the manual [here](https://www.mongodb.com/docs/manual/reference/method/sh.shardCollection/).
  
 
 ### Running Dask with Singularity
@@ -142,7 +142,7 @@ Before starting a dask worker node, make sure you have created a directory to st
 singularity exec mspass.simg dask-worker --nprocs 8 --nthreads 1 --memory-limit 0 --local-directory ./dask_worker_dir tcp://node-0:8786
 ```
 
-It will start a worker node, and connect to the scheduler (node-0). And it configures the worker node to use 8 cores with 1 thread each. To learn more about settings for workers, please refer to the manual (here)[https://distributed.dask.org/en/stable/worker.html].
+It will start a worker node, and connect to the scheduler (node-0). And it configures the worker node to use 8 cores with 1 thread each. To learn more about settings for workers, please refer to the manual [here](https://distributed.dask.org/en/stable/worker.html).
 
 ### Running Spark with Singularity
 
@@ -198,4 +198,125 @@ SINGULARITYENV_MSPASS_DB_PATH: The directory that stores mongodb data, should be
 SINGULARITYENV_MSPASS_DB_ADDRESS: The IP Address of the mongodb server
 ```
 
-More examples can be found in [distributed_node.sh](https://github.com/mspass-team/mspass/blob/master/scripts/distributed_node.sh) and [single_node](https://github.com/mspass-team/mspass/blob/master/scripts/tacc_examples/single_node.sh).
+More examples can be found in [distributed_node.sh](https://github.com/mspass-team/mspass/blob/master/scripts/tacc_examples/distributed_node.sh) and [single_node](https://github.com/mspass-team/mspass/blob/master/scripts/tacc_examples/single_node.sh).
+
+### Examples: Setup Scripts
+To simplify the setup configuration, users can use the examples given in the [repo](https://github.com/mspass-team/mspass/tree/master/scripts/tacc_examples).
+In this section, we will briefly describe how to use these scripts.
+
+Please note that these scripts are written for the TACC environment, users might need to make some changes to the scripts to fit with their own HPC environment.
+
+**Quick Start**
+
+To run the MsPass on TACC Stampede machines, simply use:
+```sbatch ./single_node.sh``` or ```sbatch ./distributed_node.sh```. The sbatch command will submit the batch to the cluster, the workload manager (Slurm) will allocate the nodes and run the batch script on the first node allocated.
+
+After the script is commited and executed, a file will be created on the current directory (mspass.o{JOBID}), it stores all the log from MsPass:
+
+```
+Sun Mar 20 02:44:20 CDT 2022
+primary node c492-092
+got login node port 19292
+Created reverse ports on Stampede2 logins
+cleaning done
+[WARN  tini (144729)] [WARN  tini (144730)] Tini is not running as PID 1 and isn't registered as a child subreaper.
+Zombie processes will not be re-parented to Tini, so zombie reaping won't work.
+Zombie processes will not be re-parented to Tini, so zombie reaping won't work.
+
+[WARN  tini (206416)] Tini is not running as PID 1 and isn't registered as a child subreaper.
+Zombie processes will not be re-parented to Tini, so zombie reaping won't work.
+[WARN  tini (145112)] Tini is not running as PID 1 and isn't registered as a child subreaper.
+Zombie processes will not be re-parented to Tini, so zombie reaping won't work.
+To fix the problem, use the -s option or set the environment variable TINI_SUBREAPER to register Tini as a child subreaper, or run Tini as PID 1.
+[I 02:46:48.738 NotebookApp] Serving notebooks from local directory: /scratch/08431/ztyang/mspass/workdir
+[I 02:46:48.738 NotebookApp] Jupyter Notebook 6.2.0 is running at:
+[I 02:46:48.738 NotebookApp] http://c492-092.stampede2.tacc.utexas.edu:8888/?token=fee57b8bf77dc608fc32ecf6ad8d85a70467d84cf52b439d
+[I 02:46:48.738 NotebookApp]  or http://127.0.0.1:8888/?token=fee57b8bf77dc608fc32ecf6ad8d85a70467d84cf52b439d
+[I 02:46:48.738 NotebookApp] Use Control-C to stop this server and shut down all kernels (twice to skip confirmation).
+[C 02:46:48.749 NotebookApp]
+
+    To access the notebook, open this file in a browser:
+        file:///home1/08431/ztyang/.local/share/jupyter/runtime/nbserver-145143-open.html
+    Or copy and paste one of these URLs:
+        http://c492-092.stampede2.tacc.utexas.edu:8888/?token=fee57b8bf77dc608fc32ecf6ad8d85a70467d84cf52b439d
+     or http://127.0.0.1:8888/?token=fee57b8bf77dc608fc32ecf6ad8d85a70467d84cf52b439d
+```
+
+As can be seen from above, you will get the token for jupyter notebook from the log. If the reverse tunnel port is enabled, you will get a login node port. Replace the 8888 with the new port number, you will get the external jupyter link. (In this case, ```http://stampede2.tacc.utexas.edu:19292/?token=fee57b8bf77dc608fc32ecf6ad8d85a70467d84cf52b439d```). In the meanwhile, another port will also be open for the [status page](https://docs.dask.org/en/stable/diagnostics-distributed.html), the port number is new port number + 1.
+
+When MsPass is running, check the task status using:
+```
+showq | grep mspass
+```
+
+To stop the MsPass task, you can simply wait till the end of the run time, or explicitly cancel the task using:
+```
+scancel {JOBID}
+```
+
+
+**Single Node**
+
+Let’s first look at the single_node.sh, it is for setting up a standalone instance with the mongodb server, dask scheduler and worker, and the jupyter frontend all on a single node.
+
+The script first setup some environment variables for HPCs:
+```
+#SBATCH -J mspass           # Job name
+#SBATCH -o mspass.o%j       # Name of stdout output file
+#SBATCH -p skx-dev          # Queue (partition) name
+#SBATCH -N 1                # Total # of nodes (must be 1 for serial)
+#SBATCH -n 1                # Total # of mpi tasks (should be 1 for serial)
+#SBATCH -t 02:00:00         # Run time (hh:mm:ss)
+#SBATCH -A MsPASS           # Allocation name (req'd if you have more than 1)
+```
+You might want to change some of these fields to your own interest. Note: the queue name and allocation name here refer to [TACC Slurm Queues](https://portal.tacc.utexas.edu/user-guides/stampede2#running-queues) and [TACC Allocation](https://portal.tacc.utexas.edu/allocations-overview). 
+
+Then the script sets the work directory and the singularity image to use:
+```
+WORK_DIR=$SCRATCH/mspass/single_workdir
+MSPASS_CONTAINER=$WORK2/mspass/mspass_latest.sif
+DB_PATH='scratch'
+```
+Make sure that you have set the ```WORK_DIR``` value to a dedicated directory to store all runtime data, and also set the ```MSPASS_CONTAINER``` to the singularity image you created. For the ```DB_PATH```, there are two options: 'scratch' and 'tmp'. 'scratch' saves the DB data to a shared filesystem, 'tmp' saves the DB data to a local filesystem. For more details, please refer to [TACC user guide](https://portal.tacc.utexas.edu/user-guides/stampede2#overview-filesystems).
+
+The script enables external access to the jupyter webpage by creating reverse tunnel port:
+```
+for i in `seq 4`; do
+    ssh -q -f -g -N -R $LOGIN_PORT:$NODE_HOSTNAME:8888 login$i
+    ssh -q -f -g -N -R $STATUS_PORT:$NODE_HOSTNAME:8787 login$i
+done
+```
+The code above creates one tunnel for each login node so that the users can just connect to stampede.tacc to visit the jupyter notebook and the status page. If you are not using a TACC machine, you might need to modify or delete this part to run on your own HPC environment.
+
+
+**Distributed Node**
+
+To run MsPass on a distributed cluster, use the distributed_node script.
+
+As the single node script, the distribute node script also does setup at the beggining:
+```
+#SBATCH -J mspass           # Job name
+#SBATCH -o mspass.o%j       # Name of stdout output file
+#SBATCH -p skx-dev          # Queue (partition) name
+#SBATCH -N 3                # Total # of nodes (must be 1 for serial)
+#SBATCH -n 3                # Total # of mpi tasks (should be 1 for serial)
+#SBATCH -t 02:00:00         # Run time (hh:mm:ss)
+#SBATCH -A MsPASS           # Allocation name (req'd if you have more than 1)
+```
+The main difference here is the number of nodes and mpi tasks should be set to more than 1. One can set these two value to any number, but a larger number might result in longer waiting time in queue.
+
+Here are some variables special for distributed node script:
+```
+HOSTNAME_BASE='stampede2.tacc.utexas.edu'
+DB_SHARDING=true
+SHARD_DATABASE="usarraytest"
+SHARD_COLLECTIONS=(
+    "arrival:_id"
+)
+```
+```HOSTNAME_BASE``` is used to get the address of each node, make sure you set this value correctly according to the HPC cluster you use. 
+
+```DB_SHARDING``` indicate whether the sharding is in use or not. 
+
+```SHARD_DATABASE``` and ```SHARD_COLLECTIONS``` are used for the MongoDB's Sharding feature, indicating the database, collection and index you want to use for sharding. One can also skip these two variables and set the sharding through mongodb commands. Please refer to the section ```MongoDB Shared Cluster Server``` above for more detailed instructions.
+
