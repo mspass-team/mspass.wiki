@@ -48,6 +48,22 @@ Alternatively, if you are doing development or want to use MongoDB for another p
     docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind mspass/mspass
 
 The only difference from the above is we add the  `-p 27017:27017` arguments to map host port 27017 to the container's port 27017. Note that 27017 is the default communications port for MongoDB. If there are collisions with port 27017 on the host change the first port number (e.g. to use port 9999 on the host use `-p 9999:27017`.)
+
+The most common setup we is to run the mspass container with the jupyter notebook server running.  jupyter expects to communicate 
+through port 8888 by default.  Similarly, if you are running dask it can be helpful to access the diagnostics page you can 
+create easily creating an instance of the dask client.  This is a typical example:
+
+    from mspasspy.client import Client
+    mp_client = Client()
+    db = mp_client.get_database('usarray2012')
+    daskclient = mp_client.get_scheduler()
+
+To allow access to the notebook's home page and the dask diagnostics page you can run docker like this:
+
+    docker run --name MsPASS -d -p 8888:8888 -p 8787:8787 --mount src=`pwd`,target=/home,type=bind mspass/mspass
+
+Noting you can map either 8888 or 8787 to a different port if there are local collisions in the manner noted above.
+
 ## Testing setup
 On your initial setup you will want to verify this is all working.  After the above step, you may have to wait for a couple seconds for the MongoDB server to initialize. 
 
