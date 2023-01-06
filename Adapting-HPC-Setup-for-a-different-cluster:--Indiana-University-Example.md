@@ -34,13 +34,15 @@ mkdir: cannot create directory '/db': Read-only file system
 ```
 The messages show a clear problem with paths.  I retrospect I expected that would be a problem but I was taking the hacker approach to just go for it to see what happened.  
 
-What I need to do is edit start-mspass.sh.   That is a very different thing so I'm going to start a new section on the topic. 
+What I need to do is create a startup job script using the templates on github.   That is a very different thing so I'm going to start a new section on the topic. 
 
-### Modifying start-mspass.sh
+### Modifying job scripts
 The first thing I had to do was revisit the mspass documentation page that is the primary reference really for this problem.  I wrote it so I can read it easily.   A warning to future readers is that page will likely be changed after I finish going through the process described in this blog.  The reference here is the page in the MsPASS documentation with the (current - it could change) title [MsPASS In-Depth Overview](https://www.mspass.org/getting_started/getting_started_overview.html).
 
 What that made me realize is that the wiki page on singularity led me down the wrong path.  Having written that document I should have remembered that, but this is an example of a mistake worth preserving.  Don't do what I just did other than building the container with singularity build.
 
 That said, I downloaded a startup shell script template from github to use as a template.  I wanted to get mspass working with multiple nodes on the IU system so I chose not the example listed in the documentation but the one called `scripts/tacc_examples/distributed_node.sh`.
+
+Worked on that a bit and realized I should get the single node version running first.  There are complexities in the distributed node job with ssh communication between nodes that are going to be more challenging.  
 
   
