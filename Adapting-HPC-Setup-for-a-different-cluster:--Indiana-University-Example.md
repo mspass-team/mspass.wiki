@@ -5,7 +5,7 @@ I wrote this wiki page as an example of how to set up a local cluster environmen
 The rest of this document is more or less a log of what I needed to do to get mspass running in this environment.   I plan to faithfully record my successes and failures.  That may make it harder to read but it should give anyone looking at this a better perspective on what they might face. 
 
 ## Blog of Pavlis Efforts
-### Step 1:  Set up singularity
+### Step 1:  Build container for singularity
 An existing entry on the wiki for MsPASS (follow [this link](https://github.com/mspass-team/mspass/wiki/Using-MsPASS-with-Singularity-(on-HPC)) describes how to set up singularity.  IU uses singularity and the same software management system as TACC.  Here is a log of the commands I issued to the head node on RED in a "terminal" window:   
 ```
 module load singularity   # minor different from tacc version that adds a tacc tag
@@ -36,7 +36,7 @@ The messages show a clear problem with paths.  I retrospect I expected that woul
 
 What I need to do is create a startup job script using the templates on github.   That is a very different thing so I'm going to start a new section on the topic. 
 
-### Modifying job scripts
+### Step 2:  Modifying job scripts
 The first thing I had to do was revisit the mspass documentation page that is the primary reference really for this problem.  I wrote it so I can read it easily.   A warning to future readers is that page will likely be changed after I finish going through the process described in this blog.  The reference here is the page in the MsPASS documentation with the (current - it could change) title [MsPASS In-Depth Overview](https://www.mspass.org/getting_started/getting_started_overview.html).
 
 What that made me realize is that the wiki page on singularity led me down the wrong path.  Having written that document I should have remembered that, but this is an example of a mistake worth preserving.  Don't do what I just did other than building the container with singularity build.
