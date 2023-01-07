@@ -128,7 +128,9 @@ and change the run line to this:
 mpiexec -n $((SLURM_NNODES-1)) -ppn 1 -hosts $WORKER_LIST $SING_COM &
 ```
 
-That left one issue:  internode communication.  The tacc example should explain why the ssh tunnel setup is necessary.   I have to assume it is a necessary evil to get dask/spark to run on the cluster.   To test this I first launched an interactive job with 4 nodes with RED to allow me to do some hacking on the script without waiting for slurm to schedule multiple batch runs.   
+That left one issue:  internode communication.  The tacc example should explain why the ssh tunnel setup is necessary.   I have to assume it is a necessary evil to get dask/spark to run on the cluster.   To test this I first tried to launched an interactive job with 4 nodes with RED to allow me to do some hacking on the script without waiting for slurm to schedule multiple batch runs.  Unfortunately, it seems the cluster limit for an interactive job is 2 nodes.  Might have been ok, but I needed the education in slurm batch submissions any so I did this by repeated sbatch submission looking at the output from each run.   The things I had to deal with were:
+1.  sbatch rejected the submission until I edited set of `#SLURM` lines at the top of the script.   Two were the ,line for `-p skx-dev` defines some queue name at tacc and `-A MsPASS`  that is the account name for the allocation account at tacc when that script was created.  I just deleted both of those lines. 
+2.  I got stuck with something that may just be temporary.  When I submitted the jobs through sbatch it generated an error that the module program was not defined.  A typical point where I had to ask for help from the sysadmins.  This ends until I get that resolved.
 
 
 
