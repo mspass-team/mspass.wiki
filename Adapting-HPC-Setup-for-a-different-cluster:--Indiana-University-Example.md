@@ -114,6 +114,21 @@ To fix the problem, use the -s option or set the environment variable TINI_SUBRE
 ```
 I could then connect with a Firefox browser window to the url with the c71 hostname.  I ran the tutorial to the point where I needed the waveform files and stopped as I didn't have a local copy.   Point is the startup.sh script now works.   
 
+## Step 3:  Work out changes for multiple nodes
+The issues for multiple nodes are more complicated.   The first things were easy and because I had actually started playing with the distributed_node.sh file first were  mostly solved.  That is, I had to make the same changes to path names and system software setup though module.  There is one difference for the latter though.  I needed an additional module for mpirun.   The tacc script had this line to launch workers:
+```
+> mpiexec.hydra -n $((SLURM_NNODES-1)) -ppn 1 -hosts $WORKER_LIST $SING_COM &
+```
+The `mpiexec.hydra` program is apparantly a variant run at tacc that is loaded for all jobs by default.  For the IU system I had to explicitly load a version of mpiexec with this command:
+```
+module load openmpi
+```
+and change the run line to this:
+```
+mpiexec -n $((SLURM_NNODES-1)) -ppn 1 -hosts $WORKER_LIST $SING_COM &
+```
+
+That left one issue:  internode communication.  The tacc example should explain why the ssh tunnel setup is necessary.   I have to assume it is a necessary evil to get dask/spark to run on the cluster.   To test this I first launched an interactive job with 4 nodes with RED to allow me to do some hacking on the script without waiting for slurm to schedule multiple batch runs.   
 
 
 
