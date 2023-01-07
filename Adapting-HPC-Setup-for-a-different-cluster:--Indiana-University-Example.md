@@ -11,11 +11,11 @@ An existing entry on the wiki for MsPASS (follow [this link](https://github.com/
 module load singularity   # minor different from tacc version that adds a tacc tag
 singularity build mspass.simg docker://wangyinz/mspass
 ```
-The wiki page referenced above has a bunch of extra stuff that I think is just extraneous for my use.   The singularity build line seems to work fine and I'll see if I can just run the file it creates called mspass.simg
+The wiki page referenced above has a bunch of extra stuff that I think is just extraneous for my use.   The singularity build line seems to work fine and I'll see if I can just run the file it creates called mspass.sing
 
 I just tried to see what happens running this with this line:
 ```
-singularity run mspass.simg
+singularity run mspass.sing   # Note wiki had a type an had this mspass.simg which is confusing
 ```
 As I kind of expected that failed with this message:
 ```
@@ -43,6 +43,79 @@ What that made me realize is that the wiki page on singularity led me down the w
 
 That said, I downloaded a startup shell script template from github to use as a template.  I wanted to get mspass working with multiple nodes on the IU system so I chose not the example listed in the documentation but the one called `scripts/tacc_examples/distributed_node.sh`.
 
-Worked on that a bit and realized I should get the single node version running first.  There are complexities in the distributed node job with ssh communication between nodes that are going to be more challenging.  
+Worked on that a bit and realized I should get the single node version running first.  There are complexities in the distributed node job with ssh communication between nodes that are going to be more challenging.  The single_node.sh script from tacc_examples is much simpler.
+
+I found there were two types of changes I had to make to the single_node.sh script to make it work:
+1.  File path differences.  
+2.  System configuration differences.
+
+The first is relatively easy.  The tacc template had a feature that helped that I could clone:  two environment variables set at tacc at the system level had to be redefined for the IU system.  They are:  SCRATCH and WORK2.   Here, in fact, is a diff of the two files that shows what I did for IU:
+```
+[pavlis@i26 usarray]$ diff single_node_tacc.sh single_node.sh
+10a11,14
+> # For IU environment we need to set these two environment variables
+> # that are set system wide at TACC - makes converting this script easier
+> SCRATCH=/N/scratch/pavlis
+>  WORK2=/N/slate/pavlis
+14c18
+< MSPASS_CONTAINER=$WORK2/mspass/mspass_latest.sif
+---
+> MSPASS_CONTAINER=$WORK2/mspass/mspass.sing
+```
+Note the container name choice is just the name one would choose.   
+
+For system configuration I just had to change the `module load` lines.   Here in fact, is the section of the diff output of the command above that is relevant:
+```
+< # load modules on tacc machines
+< module unload xalt
+< module load tacc-singularity
+---
+> # IU module commands needed
+> module load singularity
+38,42c41,45
+```
+The last thing for my application was that I didn't need the ssh tunnel stuff in the tacc script.   Because I was using the RED front end I found I could just remove those lines and it worked with running running a browser in the RED (ThinLinc client) window. 
+
+I verified that who thing worked by copying our getting_started jupyter notebook to the working directory defined by this line in the shell script:
+```
+WORK_DIR=$SCRATCH/mspass/single_workdir
+```
+
+The way this can be launched on RED is a bit different from tacc.   I used the dummy method and used the RED gui to run a little app they have there for launching an interactive job with a simple click; reasonable starting point for testing.  Like the examples from tacc I get the output displayed on the interactive node terminal with this content:
+```
+(base) [pavlis@c71 usarray]$ ./single_node.sh 
+singularity version 3.6.4 loaded.
+Currently Loaded Modulefiles:
+  1) quota/1.8             6) gsl/gnu/2.6          11) intel/19.0.5
+  2) git/2.13.0            7) cmake/gnu/3.18.4     12) totalview/2020.0.25
+  3) xalt/2.10.30          8) boost/gnu/1.72.0     13) singularity/3.6.4
+  4) core                  9) gcc/9.1.0
+  5) hpss/8.3_u4          10) openblas/0.3.3
+/N/slate/pavlis/usarray
+Sat Jan  7 07:06:21 EST 2023
+(standard_in) 1: syntax error
+got login node port 
+[WARN  tini (32591)] Tini is not running as PID 1 and isn't registered as a child subreaper.
+Zombie processes will not be re-parented to Tini, so zombie reaping won't work.
+To fix the problem, use the -s option or set the environment variable TINI_SUBREAPER to register Tini as a child subreaper, or run Tini as PID 1.
+2023-01-07T07:06:26.855-0500 I  CONTROL  [main] log file "/N/scratch/pavlis/mspass/single_workdir/logs/mongo_log" exists; moved to "/N/scratch/pavlis/mspass/single_workdir/logs/mongo_log.2023-01-07T12-06-26".
+[I 07:06:28.167 NotebookApp] Serving notebooks from local directory: /N/scratch/pavlis/mspass/single_workdir
+[I 07:06:28.167 NotebookApp] Jupyter Notebook 6.2.0 is running at:
+[I 07:06:28.167 NotebookApp] http://c71:8888/?token=8bda8850528e4932bd025ee457728d18d6329b85ae9d6ffd
+[I 07:06:28.167 NotebookApp]  or http://127.0.0.1:8888/?token=8bda8850528e4932bd025ee457728d18d6329b85ae9d6ffd
+[I 07:06:28.168 NotebookApp] Use Control-C to stop this server and shut down all kernels (twice to skip confirmation).
+[C 07:06:28.193 NotebookApp] 
+    
+    To access the notebook, open this file in a browser:
+        file:///N/scratch/pavlis/mspass/single_workdir/.local/share/jupyter/runtime/nbserver-359-open.html
+    Or copy and paste one of these URLs:
+        http://c71:8888/?token=8bda8850528e4932bd025ee457728d18d6329b85ae9d6ffd
+     or http://127.0.0.1:8888/?token=8bda8850528e4932bd025ee457728d18d6329b85ae9d6ffd
+```
+I could then connect with a Firefox browser window to the url with the c71 hostname.  I ran the tutorial to the point where I needed the waveform files and stopped as I didn't have a local copy.   Point is the startup.sh script now works.   
+
+
+
+
 
   
