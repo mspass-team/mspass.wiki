@@ -172,13 +172,20 @@ The Jupyter HTML Notebook.
 ```
 There are two types of errors I had to deal with next here:
 1.  The error from mpiexec.   It makes no sense because the only line running mpiexec in distributed_node_IU.sh did not use -o and the start-mspass.sh script doesn't run mpiexec.  The only place it could be coming from is this line:  `mpiexec -n $((SLURM_NNODES-1)) -hosts $WORKER_LIST $SING_COM &`.  
-2.  The string of errors about "Read-only file system".  That is definitely coming from launching the containers as nowhere in distributed_node_IU.sh has a reference to that symbol.   
+2.  The string of errors about "Read-only file system".  That is appears to be coming from launching the containers as nowhere in distributed_node_IU.sh has a reference to that symbol.   
 
 I had to do different things to solve each of these. For item 1, I suspected the run line for mpiexec. I added the following line immediately after the mpiexec line:
 ```
 echo "mpiexec -n $((SLURM_NNODES-1)) -hosts $WORKER_LIST $SING_COM"
 ```
-which is an old shell debug trick.  I then resubmitted the job and got this output:
+which is an old shell debug trick.  I then resubmitted the job and got this output from that line:
+```
+mpiexec -n 2 -hosts x3,x4 singularity run /N/slate/pavlis/mspass/mspass_latest.sif 
+
+```
+showing it wasn't there. 
+
+Item 2 is actually equally mysterious but for different reasons.  I cannot find any place in either of these scripts where the symbol /N/scratch should ever be defined.   It is ".." from $WORK_DIR in the draft script, but I find no reference to "..".  The only thing I can currently think of is something in the running container is referencing "/" that is then somehow replaced with "/N/scratch".   
 
 
 
