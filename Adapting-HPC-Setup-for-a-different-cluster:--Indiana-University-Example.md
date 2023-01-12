@@ -128,9 +128,59 @@ and change the run line to this:
 mpiexec -n $((SLURM_NNODES-1)) -ppn 1 -hosts $WORKER_LIST $SING_COM &
 ```
 
-That left one issue:  internode communication.  The tacc example should explain why the ssh tunnel setup is necessary.   I have to assume it is a necessary evil to get dask/spark to run on the cluster.   To test this I first tried to launched an interactive job with 4 nodes with RED to allow me to do some hacking on the script without waiting for slurm to schedule multiple batch runs.  Unfortunately, it seems the cluster limit for an interactive job is 2 nodes.  Might have been ok, but I needed the education in slurm batch submissions any so I did this by repeated sbatch submission looking at the output from each run.   The things I had to deal with were:
+That left one issue:  internode communication.  The tacc example should explain why the ssh tunnel setup is necessary.   I have to assume it is a necessary evil to get dask/spark to run on the cluster.   To test this I first tried to launched an interactive job with 4 nodes with RED to allow me to do some hacking on the script without waiting for slurm to schedule multiple batch runs.  Unfortunately, it seems the cluster limit for an interactive job is 2 nodes.  Might have been ok, but I needed the education in slurm batch submissions anyway so I did this by repeated sbatch submission looking at the output from each run.   The things I had to deal with were:
 1.  sbatch rejected the submission until I edited set of `#SLURM` lines at the top of the script.   Two were the ,line for `-p skx-dev` defines some queue name at tacc and `-A MsPASS`  that is the account name for the allocation account at tacc when that script was created.  I just deleted both of those lines. 
 2.  I got stuck with something that may just be temporary.  When I submitted the jobs through sbatch it generated an error that the module program was not defined.  A typical point where I had to ask for help from the sysadmins.  This ends until I get that resolved.
+
+Jan 12, 2023
+A common experience at HPC centers is delays in finding the answer to a question like the one I had.   This was no exception.   The issue turned out to be a obscure one.  The problem was created by the fact that I had a legacy setup of having tcsh as my default shell.  Something was incompatible when a bash script, which is what the distributed_node strip is running, was run in my setup with tcsh as the parent shell.   Never really figured out why, but the solution was to drop the legacy tcsh default shell.  Then there were no more issues with module.
+
+I then tried submitting the edited distributed_node.sh script to SLURM on the machine carbonate.uits.iu.edu.   I hit a set of path problems I traced to inconsistencies in distributed_node.sh with the shell script called `start-mspass.sh` embedded inside the container.   Since someone less knowledgeable may be reading this wiki that requires a minor digression.   The way we currently have mspass launch in HPC systems is a two-stage shell script-based system.  That is, the overall "job" in my example is being driven by my new version of distributed_node.sh, which from now on I will call distributed_node_IU.sh.  Processing is initiated by submitting distributed_node_IU.sh to the local cluster (carbonate in my case) with SLURM's sbatch command via a unix shell on a head node.  In my case the head node is actually a GUI system where I plan to run the web browser that will attach to the jupyter notebook server.  The distributed_node_IU.sh script has to launch containers via singularity in every node it defines as a virtual cluster as described in the mspass user's manual in [this section](https://www.mspass.org/getting_started/getting_started_overview.html).   Buried in that user's manual page is the fact EVERY TIME the container is launched each instance boots the container and then before returning control to distributed_node_IU.sh runs the master shell script `start-mspass.sh`.  
+
+With that education this next issue that arose is this:  some of the containers are throwing errors when they execute `start-mspass.sh`.   For the record, it is not obvious from the output the "job" creates that the errors come from the containers.  Here is the output I see at this stage in my hacking to get this to work:
+```
+[pavlis@i23 usarray]$ cat mspass.o3259215
+singularity version 3.6.4 loaded.
+openmpi version 4.0.1 loaded.
+Currently Loaded Modulefiles:
+  1) quota/1.8                      8) boost/gnu/1.72.0
+  2) git/2.13.0                     9) gcc/9.1.0
+  3) xalt/2.10.30                  10) openblas/0.3.3
+  4) core                          11) intel/19.0.5
+  5) hpss/8.3_u4                   12) totalview/2020.0.25
+  6) gsl/gnu/2.6                   13) singularity/3.6.4
+  7) cmake/gnu/3.18.4              14) openmpi/intel/4.0.1(default)
+/N/slate/pavlis/usarray
+Wed Jan 11 16:58:56 EST 2023
+primary node c3
+(standard_in) 1: syntax error
+got login node port 
+c29,c30
+Using Single node MongoDB
+mpiexec: Error: unknown option "-o"
+Type 'mpiexec --help' for usage.
+mkdir: cannot create directory '/N/scratch': Read-only file system
+mkdir: cannot create directory '/N/scratch': Read-only file system
+/usr/sbin/start-mspass.sh: line 282: /N/scratch/pavlis/mspass/workdir/logs/dask-scheduler_log_DHxCJYf2b4Xw: No such file or directory
+mkdir: cannot create directory '/N/scratch': Read-only file system
+mkdir: cannot create directory '/N/scratch': Read-only file system
+[C 16:59:08.099 NotebookApp] Bad config encountered during initialization:
+[C 16:59:08.099 NotebookApp] No such notebook dir: ''/N/scratch/pavlis/mspass/workdir''
+The Jupyter HTML Notebook.
+
+   ... Additional output from Jupyter just echoing usage created by launch failure (omitted) ...
+```
+There are two types of errors I had to deal with next here:
+1.  The error from mpiexec.   It makes no sense because the only line running mpiexec in distributed_node_IU.sh did not use -o and the start-mspass.sh script doesn't run mpiexec.  The only place it could be coming from is this line:  `mpiexec -n $((SLURM_NNODES-1)) -hosts $WORKER_LIST $SING_COM &`.  
+2.  The string of errors about "Read-only file system".  That is definitely coming from launching the containers as nowhere in distributed_node_IU.sh has a reference to that symbol.   
+
+I had to do different things to solve each of these. For item 1, I suspected the run line for mpiexec. I added the following line immediately after the mpiexec line:
+```
+echo "mpiexec -n $((SLURM_NNODES-1)) -hosts $WORKER_LIST $SING_COM"
+```
+which is an old shell debug trick.  I then resubmitted the job and got this output:
+
+
 
 
 
