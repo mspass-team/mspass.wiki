@@ -220,8 +220,151 @@ Singularity> pwd
 ```
 The point is the use of the environment variable, SINGULARITY_BIND to cause all containers from then on to be run with that --bind option.  The next revision of the distributed_node_IU.sh script I created used that feature to bind the directory above with that same incantation. 
 
-That change solved the "read only" file system errors.   I am left, however, with the mysterious error about the -o option for mpiexec.   
+That change solved the "read only" file system errors.   I am left, however, with the mysterious error about the -o option for mpiexec.  
 
+That in the end was RIDICULOUS.   Thank you google, but it turns out our master script had a typo.  In the line of the script using mpiexec to launch worker containers we had "-hosts" BUT as the manual page says it should be "-host" or "-H".   It is a bug in mpiexec, in my opinion, that it writes such a misleading error for an arg that does not match, but that solves the problem anyway.  What I don't actually know is if the workers were actually running.  That error may have been a red herring, to use a cliche.   
+
+So, I now have a working base script for running mspass with multiple nodes.  Here it is with a few extra print statements I was using for debugging the shell script:
+```
+#!/bin/bash
+
+#SECTION 1:  slurm commands (see below for more details)
+#SBATCH -J mspass           # Job name
+#SBATCH -p general
+#SBATCH -o mspass.o%j       # Name of stdout output file
+#SBATCH -N 3                # Total # of nodes
+#SBATCH -n 3                # Total # of mpi tasks (normally the same as -N)
+#SBATCH -t 00:10:00         # Run time (hh:mm:ss)
+#      #SBATCH --ntasks-per-node=24   # appropriate for carbonate at IU
+# For production need to specify number of tasks per node here
+
+
+# SECTION 2:  Define the software environment
+module load singularity
+module load openmpi
+module list
+pwd
+date
+
+# IU and TACC have differences in default behavior of singularity
+# for IU it seems only the file system defined the working directory 
+# defined here is mounted
+export SINGULARITY_BIND="/N/slate/pavlis,/home"
+
+cd /N/slate/pavlis
+SCRATCH=/N/slate/pavlis/scratch    
+# Similar IU substitution for the WORK2 symbol
+WORK2=/N/slate/pavlis
+
+#SECTION 3:  Define some basic control variables for this shell
+# this sets the working directory
+# SCRATCH is an environment variable defined for all jobs on stempede2
+WORK_DIR=${WORK2}/usarray
+# This defines the path to the docker container file.
+# like SCRATCH WORK2 is an environment variable defining a file system
+# on stampede2
+# reference singularity container created with singularity build
+MSPASS_CONTAINER=$WORK2/mspass/mspass_latest.sif
+# specify the location where user wants to store the data
+# should be in either tmp or scratch
+#DB_PATH='scratch'
+DB_PATH=$SCRATCH/mspass/workdir
+# the base for all hostname addresses
+HOSTNAME_BASE='uits.iu.edu'
+# Sets whether to use sharding or not (here sharding is turned on)
+DB_SHARDING=false
+# define database that enable sharding
+SHARD_DATABASE="usarraytest"
+# define (collection:shard_key) pairs
+SHARD_COLLECTIONS=(
+    "arrival:_id"
+)
+# This variable is used to simplify launching each container
+# Arguments are added to this string to launch each instance of a
+# container.  stampede2 uses a package called singularity to launch
+# each container instances
+SING_COM="singularity run $MSPASS_CONTAINER"
+
+
+# Section 4:  Set up some necessary communication channels
+# obtain the hostname of the node, and generate a random port number
+NODE_HOSTNAME=`hostname -s`
+echo "primary node $NODE_HOSTNAME"
+#LOGIN_PORT=`echo $NODE_HOSTNAME | perl -ne 'print (($2+1).$3.$1) if /c\d(\d\d)-(\d)(\d\d)/;'`
+#STATUS_PORT=`echo "$LOGIN_PORT + 1" | bc -l`
+#echo "got login node port $LOGIN_PORT"
+
+# create reverse tunnel port to login nodes.  Make one tunnel for each login so the user can just
+# connect to stampede2.tacc.utexas.edu
+# disabled for IU - RED allows us to get around this
+#for i in `seq 4`; do
+#    ssh -q -f -g -N -R $LOGIN_PORT:$NODE_HOSTNAME:8888 login$i
+#    ssh -q -f -g -N -R $STATUS_PORT:$NODE_HOSTNAME:8787 login$i
+#done
+#echo "Created reverse ports on Stampede2 logins"
+
+
+# Section 5:  Launch all the containers
+# In this job we create a working directory on stampede2's scratch area
+# Most workflows may omit the mkdir and just use cd to a working
+# directory created and populated earlier
+mkdir -p $WORK_DIR
+cd $WORK_DIR
+pwd
+
+# start a distributed scheduler container in the primary node
+echo Lauching scheduler on primary node
+SINGULARITYENV_MSPASS_WORK_DIR=$WORK_DIR \
+SINGULARITYENV_MSPASS_ROLE=scheduler $SING_COM &
+
+# get the all the hostnames of worker nodes
+WORKER_LIST=`scontrol show hostname ${SLURM_NODELIST} | \
+             awk -vORS=, -v hostvar="$NODE_HOSTNAME" '{ if ($0!=hostvar) print $0 }' | \
+             sed 's/,$/\n/'`
+echo $WORKER_LIST
+
+# start worker container in each worker node
+echo Attempting to launch workers
+SINGULARITYENV_MSPASS_WORK_DIR=$WORK_DIR \
+SINGULARITYENV_MSPASS_SCHEDULER_ADDRESS=$NODE_HOSTNAME \
+SINGULARITYENV_MSPASS_ROLE=worker \
+mpiexec -n $((SLURM_NNODES-1)) -host $WORKER_LIST $SING_COM &
+echo "mpiexec -n $((SLURM_NNODES-1)) -host $WORKER_LIST $SING_COM "
+
+echo "Trying to launch other containers"
+echo "DB launch line"
+echo  "SINGULARITYENV_MSPASS_DB_PATH=$DB_PATH SINGULARITYENV_MSPASS_WORK_DIR=$WORK_DIR SINGULARITYENV_MSPASS_ROLE=db $SING_COM "
+echo "Using Single node MongoDB"
+# start a db container in the primary node
+SINGULARITYENV_MSPASS_DB_PATH=$DB_PATH \
+SINGULARITYENV_MSPASS_WORK_DIR=$WORK_DIR \
+SINGULARITYENV_MSPASS_ROLE=db $SING_COM &
+# ensure enough time for db instance to finish
+sleep 10
+
+# Launch the jupyter notebook frontend in the primary node.
+# Run in batch mode if the script was
+# submitted with a "-b notebook.ipynb"
+if [ $# -eq 0 ]; then
+    SINGULARITYENV_MSPASS_WORK_DIR=$WORK_DIR \
+    SINGULARITYENV_MSPASS_SCHEDULER_ADDRESS=$NODE_HOSTNAME \
+    SINGULARITYENV_MSPASS_DB_ADDRESS=$NODE_HOSTNAME \
+    SINGULARITYENV_MSPASS_SLEEP_TIME=$SLEEP_TIME \
+    SINGULARITYENV_MSPASS_ROLE=frontend $SING_COM
+else
+    while getopts "b:" flag
+    do
+        case "${flag}" in
+            b) notebook_file=${OPTARG};
+        esac
+    done
+    SINGULARITYENV_MSPASS_WORK_DIR=$WORK_DIR \
+    SINGULARITYENV_MSPASS_SCHEDULER_ADDRESS=$NODE_HOSTNAME \
+    SINGULARITYENV_MSPASS_DB_ADDRESS=$NODE_HOSTNAME \
+    SINGULARITYENV_MSPASS_SLEEP_TIME=$SLEEP_TIME \
+    SINGULARITYENV_MSPASS_ROLE=frontend $SING_COM --batch $notebook_file
+fi
+```
 
 
 
