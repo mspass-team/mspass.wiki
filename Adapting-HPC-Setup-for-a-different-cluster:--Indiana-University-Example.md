@@ -187,6 +187,40 @@ showing it wasn't there.
 
 Item 2 is actually equally mysterious but for different reasons.  I cannot find any place in either of these scripts where the symbol /N/scratch should ever be defined.   It is ".." from $WORK_DIR in the draft script, but I find no reference to "..".  The only thing I can currently think of is something in the running container is referencing "/" that is then somehow replaced with "/N/scratch".   
 
+Jan 14,2023
+Worked on this for a while as you can see from the date without much progress until today.   My fundamental error that was creating the readonly file system errors was misunderstanding the fundamental fact that singularity, like docker, runs from a mount point that defines the top of the file system for the container ("/").   Without some intervention the container can only see files below that mount point in the unix file system tree.  Getting the container to work with other file systems mounted is a harder problem.  First, I'm struggling enough with trying to get it to work with all data saved in a single file system.   
+
+Something I found incredibly useful was this incantation to run a bash shell in the container.  With that I could use standard unix command line tools like ls, df, etc. to figure out what the default container was seeing.   Here is the command line I used:
+```
+singularity exec /N/slate/pavlis/mspass/mspass_latest.sif bash
+```
+That helped me realize that with exec, at least, no matter where I launched this from the shell saw only my home directory which on the IU system is defined this way as shown by this output from the bash instance running above:
+```
+Singularity> pwd
+/N/home/u070/pavlis/Carbonate
+```
+I can also see files in another file system on the IU system called `/N/dcwan`, which is a large lustre file system on which I happen to have a writable directory.   
+
+That led me to do what I should have done much earlier:  RTFM for singularity.   I then ran the following to test use of the --bind option to mount the file system I wanted for this processing:
+```
+singularity exec --bind /N/slate/pavlis,/home /N/slate/pavlis/mspass/mspass_latest.sif bash
+Singularity> pwd
+/N/slate/pavlis/usarray
+```
+which showed this did as expected.  That is, it mounted the file system /N/slate and set the working directory I wanted as home. Clearly some variant of this is what I need to make this work.  
+
+The first issue that comes up best dealt with now as I see this use in the singularity documentation.  The issue is that I don't want to contaminate the run line for the mspass container for every instance with --bind complication.  I could, but the documentation shows a much cleaner solution for this case.  This output shows the point better than words:
+```
+[pavlis@i16 usarray]$ export SINGULARITY_BIND="/N/slate/pavlis,/home"
+[pavlis@i16 usarray]$ singularity exec /N/slate/pavlis/mspass/mspass_latest.sif bash
+Singularity> pwd
+/N/slate/pavlis/usarray
+```
+The point is the use of the environment variable, SINGULARITY_BIND to cause all containers from then on to be run with that --bind option.  The next revision of the distributed_node_IU.sh script I created used that feature to bind the directory above with that same incantation. 
+
+
+
+
 
 
 
