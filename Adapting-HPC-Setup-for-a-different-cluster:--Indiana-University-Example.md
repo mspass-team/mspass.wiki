@@ -133,6 +133,7 @@ That left one issue:  internode communication.  The tacc example should explain 
 2.  I got stuck with something that may just be temporary.  When I submitted the jobs through sbatch it generated an error that the module program was not defined.  A typical point where I had to ask for help from the sysadmins.  This ends until I get that resolved.
 
 Jan 12, 2023
+
 A common experience at HPC centers is delays in finding the answer to a question like the one I had.   This was no exception.   The issue turned out to be a obscure one.  The problem was created by the fact that I had a legacy setup of having tcsh as my default shell.  Something was incompatible when a bash script, which is what the distributed_node strip is running, was run in my setup with tcsh as the parent shell.   Never really figured out why, but the solution was to drop the legacy tcsh default shell.  Then there were no more issues with module.
 
 I then tried submitting the edited distributed_node.sh script to SLURM on the machine carbonate.uits.iu.edu.   I hit a set of path problems I traced to inconsistencies in distributed_node.sh with the shell script called `start-mspass.sh` embedded inside the container.   Since someone less knowledgeable may be reading this wiki that requires a minor digression.   The way we currently have mspass launch in HPC systems is a two-stage shell script-based system.  That is, the overall "job" in my example is being driven by my new version of distributed_node.sh, which from now on I will call distributed_node_IU.sh.  Processing is initiated by submitting distributed_node_IU.sh to the local cluster (carbonate in my case) with SLURM's sbatch command via a unix shell on a head node.  In my case the head node is actually a GUI system where I plan to run the web browser that will attach to the jupyter notebook server.  The distributed_node_IU.sh script has to launch containers via singularity in every node it defines as a virtual cluster as described in the mspass user's manual in [this section](https://www.mspass.org/getting_started/getting_started_overview.html).   Buried in that user's manual page is the fact EVERY TIME the container is launched each instance boots the container and then before returning control to distributed_node_IU.sh runs the master shell script `start-mspass.sh`.  
@@ -188,6 +189,7 @@ showing it wasn't there.
 Item 2 is actually equally mysterious but for different reasons.  I cannot find any place in either of these scripts where the symbol /N/scratch should ever be defined.   It is ".." from $WORK_DIR in the draft script, but I find no reference to "..".  The only thing I can currently think of is something in the running container is referencing "/" that is then somehow replaced with "/N/scratch".   
 
 Jan 14,2023
+
 Worked on this for a while as you can see from the date without much progress until today.   My fundamental error that was creating the readonly file system errors was misunderstanding the fundamental fact that singularity, like docker, runs from a mount point that defines the top of the file system for the container ("/").   Without some intervention the container can only see files below that mount point in the unix file system tree.  Getting the container to work with other file systems mounted is a harder problem.  First, I'm struggling enough with trying to get it to work with all data saved in a single file system.   
 
 Something I found incredibly useful was this incantation to run a bash shell in the container.  With that I could use standard unix command line tools like ls, df, etc. to figure out what the default container was seeing.   Here is the command line I used:
@@ -217,6 +219,8 @@ Singularity> pwd
 /N/slate/pavlis/usarray
 ```
 The point is the use of the environment variable, SINGULARITY_BIND to cause all containers from then on to be run with that --bind option.  The next revision of the distributed_node_IU.sh script I created used that feature to bind the directory above with that same incantation. 
+
+That change solved the "read only" file system errors.   I am left, however, with the mysterious error about the -o option for mpiexec.   
 
 
 
