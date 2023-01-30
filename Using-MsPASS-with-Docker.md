@@ -28,7 +28,16 @@ installed for use within the container:
 
 Be patient as this can take a few minutes.  Note you can run this command from anywhere.  It loads data only in the virtual machine data space so you will not see anything happen in the directory where you run this command but it will eat of a few hundred megabytes on your disk. Any data created and stored inside the container will be opaque from the local system (outside) except for the ones in the directories that are mounted to the container.
 
-## Getting MongoDB Running with Docker
+# Running docker
+
+## Standard use for desktop all-in-one configuration
+
+To run mspass via docker we assume you have an version of a terminal window open with a unix shell.  Use the cd command to 
+make the working directory for you data the current directory.  The most common way to launch docker is as follows:
+
+    docker run -p 8888:8888 -p 8787:8787  --mount src=`pwd`,target=/home,type=bind mspass/mspass
+
+## Using docker to run only a local instance of MongoDB
 
 Now you need to make a decision about where you will be storing data on your local system.   Most data in mspass is managed by MongoDB.   Here we set up MongoDB to run within the container but write to a local directory. We will refer to that top level directory in the remainder of this document as `DBDIR`.  Recognize that even if you store the data in the docker container a log file (mongo.log) will be written to your local machine.   Unless there are problems you need to sort out later with MongoDB interactions that log file is junk data that may need cleanup.   
 
