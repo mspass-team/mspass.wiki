@@ -24,7 +24,7 @@ Once you have docker setup properly, use the following command in a terminal to 
 Alternatively, or in addition you may want to fetch the development container that has a set of standard debugging tools 
 installed for use within the container:
 
-    docker pull mspass/mspass_dev
+    docker pull mspass/mspass:dev
 
 Be patient as this can take a few minutes.  Note you can run this command from anywhere.  It loads data only in the virtual machine data space so you will not see anything happen in the directory where you run this command but it will eat of a few hundred megabytes on your disk. Any data created and stored inside the container will be opaque from the local system (outside) except for the ones in the directories that are mounted to the container.
 
