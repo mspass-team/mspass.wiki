@@ -45,15 +45,15 @@ First, we assume you already did a pull for the current container.  Either the p
 
 You should make sure you have a current copy of the mspass source code from github.  If you have done that previously, cd to the top level directory for mspass.  Are use the standard github refresh line:
 
-   git pull git@github.com:mspass-team/mspass.git
+    git pull git@github.com:mspass-team/mspass.git
 
 If this is the first time you are doing this, select a directory where you want to put the source code tree and cd to that directory, and use the following github command to fetch the repository:
 
-  git clone git@github.com:mspass-team/mspass.git
+    git clone git@github.com:mspass-team/mspass.git
 
 Assuming you have a compiler setup enable you can compile build a local copy of mspass with the following standard python install line:
 
-  pip3 install --user ./
+    pip3 install --user ./
 
 Noting this will only install a private copy of mspass for your account only.  pip install that package in under `~/.local`.  If you omit the `--user` flag you will need root access to install the package in the (default) directory of `/usr/local`.   Unless there are multiple people using mspass for development on the same system, we strongly recommend the `--user` option to reduce mysterious behavior from package collisions.  
 
