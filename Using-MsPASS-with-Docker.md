@@ -2,7 +2,7 @@
 This wiki page is intended to be used as a quick reference for running docker on a desktop system.
 It assume you have read the section of the documentation on this topic found [here](https://www.mspass.org/getting_started/run_mspass_with_docker.html).  
 
-# Setting up docker
+# Getting the docker container
 There are good online instructions for installing docker on docker's web site.   Follow one of the following links base on the operating system your desktop is running:   
 [Windows](https://docs.docker.com/desktop/install/windows-install/),
 [MacOS](https://docs.docker.com/desktop/install/mac-install/), and
@@ -37,35 +37,39 @@ make the working directory for you data the current directory.  The most common 
 
     docker run -p 8888:8888 -p 8787:8787  --mount src=`pwd`,target=/home,type=bind mspass/mspass
 
-## Using docker to run only a local instance of MongoDB
+## Using docker to run only a local instance of MsPASS with MongoDB
 
-Now you need to make a decision about where you will be storing data on your local system.   Most data in mspass is managed by MongoDB.   Here we set up MongoDB to run within the container but write to a local directory. We will refer to that top level directory in the remainder of this document as `DBDIR`.  Recognize that even if you store the data in the docker container a log file (mongo.log) will be written to your local machine.   Unless there are problems you need to sort out later with MongoDB interactions that log file is junk data that may need cleanup.   
+For development it can be useful to use the container only for running MongoDB. The most common reason is that at present it is hard to run an IDE like spyder to debug a new processing function.  Our experience is that debugging a new processing function is best done in a serial mode using this procedure.   Test the function in serial mode on a small data set, convert the test script to dask or spark, and then verify the function produces the same answer and works in a parallel version of the same processing steps.  
 
-To start MongoDB `cd` to the `DBDIR` you have chosen, and use this command to start the MongoDB server: 
+First, we assume you already did a pull for the current container.  Either the production or dev container should work, but for this application the smaller, regular container is usually preferable.
 
-    docker run --name MsPASS -d --mount src=`pwd`,target=/home,type=bind mspass/mspass
+You should make sure you have a current copy of the mspass source code from github.  If you have done that previously, cd to the top level directory for mspass.  Are use the standard github refresh line:
 
-* The `--name` option will give the container under it will run the name `MsPASS`. 
-* The `-d` option will let the container run as a daemon so that the process will be kept in the background. 
-* The `--mount` option will bind current directory (`DBDIR`) on your system to _`/home`_ within the container.   _`/home`_ is the default directory for database files and logs. This option keeps the files outside of the container, so your data will be accessible after the container is removed. The container will create a _`data`_ directory for all the database files if _`/home/data`_ does not already exist.
+   git pull git@github.com:mspass-team/mspass.git
 
-Alternatively, if you are doing development or want to use MongoDB for another purpose you may want to be access MongoDB server from outside of the docker container.  If so, use the following command:
+If this is the first time you are doing this, select a directory where you want to put the source code tree and cd to that directory, and use the following github command to fetch the repository:
+
+  git clone git@github.com:mspass-team/mspass.git
+
+Assuming you have a compiler setup enable you can compile build a local copy of mspass with the following standard python install line:
+
+  pip3 install --user ./
+
+Noting this will only install a private copy of mspass for your account only.  pip install that package in under `~/.local`.  If you omit the `--user` flag you will need root access to install the package in the (default) directory of `/usr/local`.   Unless there are multiple people using mspass for development on the same system, we strongly recommend the `--user` option to reduce mysterious behavior from package collisions.  
+
+The final step is to select a directory where you have your test data.  cd to that directory and launch mspass with the following docker run variant:
 
     docker run --name MsPASS -d -p 27017:27017 --mount src=`pwd`,target=/home,type=bind mspass/mspass
 
-The only difference from the above is we add the  `-p 27017:27017` arguments to map host port 27017 to the container's port 27017. Note that 27017 is the default communications port for MongoDB. If there are collisions with port 27017 on the host change the first port number (e.g. to use port 9999 on the host use `-p 9999:27017`.)
+Noting a few key point:
 
-The most common setup we is to run the mspass container with the jupyter notebook server running.  jupyter expects to communicate 
-through port 8888 by default.  Similarly, if you are running dask it can be helpful to access the diagnostics page you can 
-create easily creating an instance of the dask client.  This is a typical example:
+-  The -d option launches the container in "daemon" mode meaning it will run in the background.  You will notice this because 
+   unlike a normal run the command will return control to your shell after the container starts.   The corollary to this is you  
+   may need to kill the container (see docker stop) as a cleanup step.  
+-  The -p option here is to map the MongoDB port to allow you to communicate with MongoDB from a local script.  If there is a 
+   firewall problem with 27017 you may need to map to different port.  See online sources if you face this (unusual) issue.
+-  The file system mapping is the same as above.   A point worth emphasizing here is that this incantation maps the 
+   current directory (.) to be referenced as /home inside the container.  Files you need to access for test must then be present 
+   in the current directory or some directory below the current directory.  
 
-    from mspasspy.client import Client
-    mp_client = Client()
-    db = mp_client.get_database('usarray2012')
-    daskclient = mp_client.get_scheduler()
-
-To allow access to the notebook's home page and the dask diagnostics page you can run docker like this:
-
-    docker run --name MsPASS -d -p 8888:8888 -p 8787:8787 --mount src=`pwd`,target=/home,type=bind mspass/mspass
-
-Noting you can map either 8888 or 8787 to a different port if there are local collisions in the manner noted above.
+You should now be able to run your favorite IDE on local python code.  The only thing to be aware is that files referenced by MongoDB will  map "." to "/home".   
