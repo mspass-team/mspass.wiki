@@ -17,7 +17,7 @@ module load tacc-singularity
 Then, execute:
 
 ```
-singularity build mspass.simg docker://wangyinz/mspass
+singularity build mspass.simg docker://mspass/mspass
 ```
 
 The command above will build a Singularity container corresponding to the latest released MsPass docker container, and save to mspass.simg in the current directory.
