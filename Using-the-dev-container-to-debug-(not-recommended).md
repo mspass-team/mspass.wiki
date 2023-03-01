@@ -42,4 +42,4 @@ or
 ```
 docker pull mspass/mspass:dev@sha256:ce91a942bf8715ac3932fe18061df66286123eb3cb9542c89c8d7eb49e93186f
 ```
-
+Note that if you pull the container with the manifest, it is necessary to reference that same manifest in any of your subsequent docker commands that uses the dev container.
