@@ -19,7 +19,7 @@ Alternatively, you can use the sha256 value of the manifest, which serves as a u
 1. Filter the "Docker" workflows from the left panel.
 1. Click into the log of the workflow of interest.
 1. Click the "build-dev" workflow to see the logs.
-1. Locate the "Build and push dev image" section and search for the manifest towards the end of the log. It should appear as follows:
+1. Expand the "Build and push dev image" section and search for the manifest towards the end of the log. It should appear as follows:
 ```
 ...
 #34 exporting to image
