@@ -21,4 +21,6 @@ At an appropriate place in your workbook we also recommend you also create a cod
 ```
 That disables interactive graphics after it is executed.   That command, at least, is the same for jupyter lab and jupyter notebook.   
 
-What is "appropriate" depends on how you are using the notebook.  If you are always executing it from the top down insert it where you want to switch.   If you are jumping around, which is common in prototyping, you can put it anywhere and run either box like and on/off switch as needed.     
+What is "appropriate" depends on how you are using the notebook.  If you are always executing it from the top down insert it where you want to switch.   If you are jumping around, which is common in prototyping, you can put it anywhere and run either box like and on/off switch as needed.   
+
+Finally, a practical issue I (glp) have seen.  It seems to be a bad idea to run a notebook with a number of different figures all having interactive widgets running.  It seems to confuse the notebook server and I have seen the wrong graphic displayed in a box that behaves normally when run in normal run mode.  
