@@ -51,7 +51,7 @@ If this is the first time you are doing this, select a directory where you want 
 
     git clone git@github.com:mspass-team/mspass.git
 
-Assuming you have a compiler setup enable you can compile build a local copy of mspass with the following standard python install line:
+Assuming you have a compiler setup (following this [guide](https://github.com/mspass-team/mspass/wiki/Compiling-MsPASS-from-source-code#installing-gcc-on-macos) to set up) enable you can compile build a local copy of mspass with the following standard python install line:
 
     pip3 install --user ./
 
