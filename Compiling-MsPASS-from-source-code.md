@@ -156,6 +156,8 @@ make install
 ```
 That will install the following standard directories under the directory CMAKE_INSTALL_PREFIX defines:  (a) *include* will contain the include files needed for C/C++ compilations, (b) *lib* contains static libraries (unix ".a" files) you can use to link C/C++ programs that need to use MsPASS libraries, and (c) *data* contains default yaml and pf data files used by some MsPASS modules. 
 
+Note if you are using anaconda we reiterate that you should do all the steps in this section with the anaconda environment you set up for mspass set with `activate`.   If you don't the build may be incompatible with your environment.  
+
 # Install Python Components
 The final step is to install python components using pip3. The way we set up MsPASS is with a setup.py file. The setup.py file is what describes our package, and tells setuptools how to package, build and install it. It is python code, so you can add anything custom you need to it. What setup.py does is the following:
 1. define version and package metadata
