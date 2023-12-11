@@ -5,7 +5,9 @@ If the additions/changes you are planning are purely python we suggest you consi
 ```
 docker pull mspass/mspass:dev
 ```
-This container is similar to the standard run container with two main additions. First, the container has a number of standard debugging tools including gdb and pdb.  Secondly, the C++ code in this container is build in debug mode so debugging the C++ code with gdb using line numbers and symbols is possible.  
+This container is similar to the standard run container with two main additions. First, the container has a number of standard debugging tools including gdb and pdb.  Secondly, the C++ code in this container is build in debug mode so debugging the C++ code with gdb using line numbers and symbols is possible.
+
+Before proceeding through these instruction it is important to decide if you are going to do this build with anaconda or the stock python installation with the `pip` command.   You should recognize the mspass container is currently built on anaconda, but uses `pip` to manage the assemble the python packages it needs to run.  That does NOT, however, mean that that is necessarily the best route for you in a local development setup.  In fact, we strongly recommend using conda and setting up an [environment](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#activating-an-environment) for doing any MsPASS developments.  The reason is simply that MsPASS has a large number of dependencies and we have found it easy to get inconsistent behavior from unexpected module collisions.   Users familiar with python will recognize this as one of python's great weaknesses if not managed correctly.  This is why for working with a large package like MsPASS anaconda environments are currently the best way we know to manage the problem.
 
 ## When you might want to build a local copy
 Anyone planning serious development with MsPASS aiming to extend the package will find a local copy useful for testing and debugging.  Cases of particular note that would benefit from building a local copy are:
