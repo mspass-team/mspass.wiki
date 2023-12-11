@@ -98,7 +98,15 @@ For users using Anaconda, make sure you are running in the right virtual environ
 ```
 conda install --file requirements.txt
 ```
-Note that at present there are some packages in the `requirements.txt` file that are not available through the conda channel.   If you get errors to that effect, copy the file to something else like requirements_conda.txt, and edit out the lines for packages that fail.  Continue editing until you have success noting which packages you had to remove.  You will then need to install the rest with pip.
+Note that at present there are some packages in the `requirements.txt` file that are not available through the conda channel.   If you get the following line:
+```
+PackagesNotFoundError: The following packages are not available from current channels:
+```
+followed by a list of package names do the following:
+1.  Copy requirements.txt to a different name (e.g. `requirements_conda`).  
+2.  Edit the file you just created removing the packages listed following the line shown above.
+3.  Rerun `conda install` with using your edited file. 
+4.  Install the offending packages with pip.  
 
 # pybind11 usage and installation
 In MsPASS, we are using pybind11 to bind the C++ code to be used with python. For the present all C/C++ code is bound to a set of modules with the prefix mspasspy.ccore. For those who are interested in how pybind11 works in MsPASS, [this](https://www.mspass.org/user_manual/adapting_algorithms.html) particular example illustrates how we adapt an existing C++ algorithm to the MsPASS framework.
