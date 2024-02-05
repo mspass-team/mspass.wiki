@@ -21,5 +21,9 @@ WARNING: The requested image's platform (linux/amd64) does not match the detecte
 ```
 Add the line `--platform linux/amd64` to the docker run command.  e.g. this is the run line for the latest dev tagged container:
 ```
-docker run --platform linux/amd64 ghcr.io/mspass-team/mspass:dev
+docker run --platform linux/amd64 -p 8888:8888 ghcr.io/mspass-team/mspass:dev
+```
+or the more common form binding the current directory to the container:
+```
+docker run -p 8888:8888 --mount src=`pwd`,target=/home,type=bind --platform linux/amd64 ghcr.io/mspass-team/mspass:dev
 ```
