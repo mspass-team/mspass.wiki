@@ -23,7 +23,7 @@ Add the line `--platform linux/amd64` to the docker run command.  e.g. this is t
 ```
 docker run --platform linux/amd64 -p 8888:8888 ghcr.io/mspass-team/mspass:dev
 ```
-or the more common form binding the current directory to the container:
+or the more common form binding the current directory for use with the container:
 ```
 docker run -p 8888:8888 --mount src=`pwd`,target=/home,type=bind --platform linux/amd64 ghcr.io/mspass-team/mspass:dev
 ```
