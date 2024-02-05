@@ -3,13 +3,19 @@ There are multiple versions of the MsPASS docker.   This page is a summary to us
 
 1. The standard container has the base name `mspass/mspass`.  It is what you should use for production work.  It has C++ code compiled in optimize mode and contains all the required components of the framework.  
 2. Versions with other tags are best pulled from ghcr.io.   Full uses are:
+
 > docker pull ghcr.io/mspass-team/mspass:master
+
 > docker pull ghcr.io/mspass-team/mspass:latest
+
 > docker pull ghcr.io/mspass-team/mspass:nightly
+
 > docker pull ghcr.io/mspass-team/mspass:mpi
 
 3.  The "dev" tag container has additional packages installed to make debugging within the container.  Use it if you find the need to debug problem code.  It can be pulled with either of the following commands:
+
 > docker pull mspass/mspass:dev
+
 > docker pull ghcr.io/mspass-team/mspass:dev
 
 4.  Tagged release versions have a specific tag.  e.g. to pull the older v1.0 container use:
