@@ -1,0 +1,47 @@
+# Desktop Use with Anaconda
+## Installing the MsPASS conda package
+MsPASS has an anaconda (conda) package that is one option for installing a local copy of mspass.  This approach is most appropriate for the system you use for developing a workflow.   It will likely prove useful in other contexts as well, but this page focuses on desktop use. 
+
+If you don't have anaconda installed you should do that first.  See the anaconda documentation for system specific instructions.   We recommend a full install rather than miniconda.   
+
+We strongly advise you create a separate environment for mspass
+to avoiding breaking any existing python packages you may have 
+installed previously.  Make sure you are on the `base` environment 
+and enter
+
+.. code-block::
+
+    conda create --name mspass
+
+Noting the name "mspass" is not special and it can be changed if you 
+prefer something else.  You should then make the new 
+environment current with the standard conda command:
+
+.. code-block::
+
+    conda activate mspass
+
+You will almost certainly need to add key "channels" as follows:
+
+.. code-block::
+
+    conda config --add channels cxwang 
+    conda config --add channels conda-forge 
+
+Then install mspass in this environment with
+
+.. code-block::
+
+    conda install -y mspasspy
+
+## Setting up MongoDB
+Since almost all MsPASS workflows utilize MongoDB you will need to have an instance of MongoDB running on your desktop system.  For most people the easiest way to get MongoDB running is to use the standard MsPASS docker container.  See the user manual and elsewhere in this wiki for more about docker, but assuming you have docker desktop this is easily done in two steps.   First, launch a terminal and make the the current directory the run directory for MongoDB.   When the MsPASS container launches it will, by default, create 
+a `data` directory it uses as it's work area and a `logs` directory where the mongodb server log will be written.   Second, run this incantation:
+
+.. code-block:: bash
+
+    docker run --env MSPASS_ROLE=db  -p 27017:27017 --mount src=`pwd`,target=/home,type=bind mspass/mspass
+
+Noting that the -p options is needed to allow the mongodb server port 27017 to be accessible outside the container.  If there is a conflict with port 27017 on your system you may need to change that line.  
+
+*Note*:  Currently this approach procedure only works on linux machines. Mac arm64 is a problem at present because obspy has no arm64 conda package.  This limitation may be removed in the future. 
