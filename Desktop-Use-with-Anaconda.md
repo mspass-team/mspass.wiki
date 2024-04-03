@@ -24,11 +24,9 @@ You will almost certainly need to add key "channels" as follows:
     conda config --add channels conda-forge 
 ```
 Then install mspass in this environment with
-
-.. code-block::
-
+```
     conda install -y mspasspy
-
+```
 ## Setting up MongoDB
 Since almost all MsPASS workflows utilize MongoDB you will need to have an instance of MongoDB running on your desktop system.  For most people the easiest way to get MongoDB running is to use the standard MsPASS docker container.  See the user manual and elsewhere in this wiki for more about docker, but assuming you have docker desktop this is easily done in two steps.   First, launch a terminal and make the the current directory the run directory for MongoDB.   When the MsPASS container launches it will, by default, create 
 a `data` directory it uses as it's work area and a `logs` directory where the mongodb server log will be written.   Second, run this incantation:
