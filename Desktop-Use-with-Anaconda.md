@@ -20,7 +20,7 @@ environment current with the standard conda command:
 ```
 You will almost certainly need to add key "channels" as follows:
 ```
-    conda config --add channels cxwang 
+    conda config --add channels mspass
     conda config --add channels conda-forge 
 ```
 Then install mspass in this environment with
