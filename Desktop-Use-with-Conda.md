@@ -1,12 +1,12 @@
 # Desktop Use with Conda
 ## Installing the MsPASS Conda package
-MsPASS has an conda package that is one option for installing a local copy of mspass.  
-This approach is most appropriate for the system you use for developing a workflow. 
+MsPASS has an conda package that is one option for installing a local copy of mspass.
+This approach is most appropriate for the system you use for developing a workflow.
 It will likely prove useful in other contexts as well, but this page focuses on desktop use. 
 
-If you don't have a variant of conda installed you should do that first.  
-See the [anaconda document](https://docs.anaconda.com/free/anaconda/install/) for system specific instructions.   
-We recommend a full install rather than miniconda if you are on your personal device. 
+If you don't have a variant of conda installed you should do that first.
+See the [anaconda document](https://docs.anaconda.com/free/anaconda/install/) for system specific instructions.
+We recommend a full install rather than miniconda if you are on your personal device.
 On shared systems, [miniconda](https://docs.anaconda.com/free/miniconda/miniconda-install/) or [mamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html) is recommended.
 
 We strongly advise you create a separate environment for mspass
@@ -32,6 +32,9 @@ Then install mspass in this environment with
 ```
     conda install -y mspasspy
 ```
+Note that the conda package is available [here](https://anaconda.org/mspass/mspasspy).
+Currently the supported platforms are linux-64, linux-aarch64, osx-64, and osx-arm64.
+
 ## Define MSPASS_HOME
 A few things in MsPASS require data in the data/yaml directory of the MsPASS code repository.  You should thus also download load a local copy of the MsPASS repository that hosts this wiki.  You can either set the environment variable MSPASS_HOME to the master copy of data/yaml in the repository or copy it do somewhere else.   Use the correct incantation for the shell you are using to set MSPASS_HOME.  You may want to put it in the shell initialization file.
 
