@@ -1,22 +1,27 @@
-# Desktop Use with Anaconda
-## Installing the MsPASS conda package
-MsPASS has an anaconda (conda) package that is one option for installing a local copy of mspass.  This approach is most appropriate for the system you use for developing a workflow.   It will likely prove useful in other contexts as well, but this page focuses on desktop use. 
+# Desktop Use with Conda
+## Installing the MsPASS Conda package
+MsPASS has an conda package that is one option for installing a local copy of mspass.  
+This approach is most appropriate for the system you use for developing a workflow. 
+It will likely prove useful in other contexts as well, but this page focuses on desktop use. 
 
-If you don't have anaconda installed you should do that first.  See the anaconda documentation for system specific instructions.   We recommend a full install rather than miniconda.   
+If you don't have a variant of conda installed you should do that first.  
+See the [anaconda document](https://docs.anaconda.com/free/anaconda/install/) for system specific instructions.   
+We recommend a full install rather than miniconda if you are on your personal device. 
+On shared systems, [miniconda](https://docs.anaconda.com/free/miniconda/miniconda-install/) or [mamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html) is recommended.
 
 We strongly advise you create a separate environment for mspass
 to avoiding breaking any existing python packages you may have 
 installed previously.  Make sure you are on the `base` environment 
 and enter
 ```
-    conda create --name mspass
+    conda create --name mspass_env
 ```
-Noting the name "mspass" is not special and it can be changed if you 
+Noting the name "mspass_env" is not special and it can be changed if you 
 prefer something else.  You should then make the new 
 environment current with the standard conda command:
 
 ```
-    conda activate mspass
+    conda activate mspass_env
 ```
 You will almost certainly need to add key "channels" as follows:
 ```
@@ -38,5 +43,3 @@ a `data` directory it uses as it's work area and a `logs` directory where the mo
     docker run --env MSPASS_ROLE=db  -p 27017:27017 --mount src=`pwd`,target=/home,type=bind mspass/mspass
 ```
 Noting that the -p options is needed to allow the mongodb server port 27017 to be accessible outside the container.  If there is a conflict with port 27017 on your system you may need to change that line.  
-
-*Note*:  Currently this approach procedure only works on linux machines. Mac arm64 is a problem at present because obspy has no arm64 conda package.  This limitation may be removed in the future. 
