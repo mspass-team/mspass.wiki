@@ -30,7 +30,7 @@ You will almost certainly need to add key "channels" as follows:
 ```
 Then install mspass in this environment with
 ```
-    conda install -y mspasspy:mspass
+    conda install -y mspasspy
 ```
 Note that the conda package is available [here](https://anaconda.org/mspass/mspasspy).
 Currently the supported platforms are linux-64, linux-aarch64, osx-64, and osx-arm64.  You may want to use one of the tags for specific python versions referenced on that page.
