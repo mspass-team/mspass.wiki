@@ -30,10 +30,10 @@ You will almost certainly need to add key "channels" as follows:
 ```
 Then install mspass in this environment with
 ```
-    conda install -y mspasspy
+    conda install -y mspasspy:mspass
 ```
 Note that the conda package is available [here](https://anaconda.org/mspass/mspasspy).
-Currently the supported platforms are linux-64, linux-aarch64, osx-64, and osx-arm64.
+Currently the supported platforms are linux-64, linux-aarch64, osx-64, and osx-arm64.  You may want to use one of the tags for specific python versions referenced on that page.
 
 ## Define MSPASS_HOME
 A few things in MsPASS require data in the data/yaml directory of the MsPASS code repository.  You should thus also download load a local copy of the MsPASS repository that hosts this wiki.  You can either set the environment variable MSPASS_HOME to the master copy of data/yaml in the repository or copy it do somewhere else.   Use the correct incantation for the shell you are using to set MSPASS_HOME.  You may want to put it in the shell initialization file.
