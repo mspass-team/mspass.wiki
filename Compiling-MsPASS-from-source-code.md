@@ -50,7 +50,7 @@ brew info gcc
 brew install gcc
 brew cleanup
 ```
-which should install the full gcc compiler suite, including gfortran, on your system. 
+which should install the full gcc compiler suite, including gfortran, on your system.
 
 ### Installing gcc on ARM64 Mac machines
 
@@ -65,6 +65,20 @@ arch -x86_64 brew install gcc
 arch -x86_64 brew cleanup
 ```
 That should install the full gcc compiler suite including gfortran.
+
+You may find you need to do some additional work if you have previously installed the clang compiler suite via Xcode.   If thing went right you should find that gcc, g++, and gfortran executables in /usr/local/bin.   However, brew gives them a version tag like "gcc-14".   For that reason you may need to run some variant of the following (the variant is the version tag may be different than the 14 used here):
+```
+cd /usr/local/bin
+ln -s gcc-14 gcc
+ln -s g++-14 g++
+ln -s g++-14 c++
+ln -s g++-14 cpp
+```
+In addition, you may need to alter the stock shell PATH variable to put /usr/local/bin ahead of /usr/bin here clang is seems to be installed by default.  Some variant of the following is a less than elegant solution to this:
+```
+export PATH=/usr/local/bin:$PATH
+```
+Noting that needs to be placed in an appropriate shell initialization file to make it permanant.   
 
 # Download mspass
 If you haven't already done so, download the source code for mspass from Github.  In a terminal window running a Unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
