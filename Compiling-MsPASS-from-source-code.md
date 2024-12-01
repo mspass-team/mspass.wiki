@@ -55,7 +55,7 @@ There is a divergence, at present, between what you need to do dependent upon th
 
 You may find you need to do some additional work if you have previously installed the clang compiler suite via Xcode.   If thing went right you should find that gcc, g++, and gfortran executables in /opt/homebrew/bin (/usr/local/bin for x86).   However, brew gives them a version tag like "gcc-14".   For that reason you may need to run some variant of the following (the variant is the version tag may be different than the 14 used here):
 ```
-cd /usr/local/bin
+cd /opt/homebrew/bin
 ln -s gcc-14 gcc
 ln -s g++-14 g++
 ln -s g++-14 c++
