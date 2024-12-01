@@ -41,7 +41,6 @@ You will need to be sure the system has the following elements installed before 
 
 ## Installing gcc on MacOS
 
-### Intel Processor Machines
 If you don't already have "homebrew" installed do so.  There are many sources for how to do that on the web for standard mac machines.   Once you have homebrew installed you need only execute the following commands to install the latest gcc compiler suite:
 ```
 brew update
@@ -52,21 +51,9 @@ brew cleanup
 ```
 which should install the full gcc compiler suite, including gfortran, on your system.
 
-### Installing gcc on ARM64 Mac machines
+There is a divergence, at present, between what you need to do dependent upon the architecture of the Mac you are using.  If you have an older Mac with the Intel (x86) processor brew will install the compilers in /usr/local/bin.   If the machine is uses Apple's chip set (arm64) brew installs the compilers in /opt/homebrew/bin.   
 
-The newest Apple computers have an optional ARM64 processor. If you aren't sure check the "About this Mac" entry under the Apple icon and if it says "Chip Apple M1" you will have some complexities to deal with.   At the time of this writing (Sept 2021) the procedure here worked, but some of this complexity is likely to disappear as  more ARM64 machines enter the pipeline.   
-
-As in the intel processor case the problem is that the standard Xcode compiler, clang, does not play well with any common fortran compiler.   Hence, we need install the gcc compiler suite including gfortran.  The main complication added to above is that the "homebrew (brew)" command line tool has to be set up as [described here.](https://ourcodeworld.com/articles/read/1393/how-to-solve-homebrew-installation-error-homebrew-is-not-yet-supported-on-arm-processors) Then you can run the following (modified) version of the procedure describe in [this article.](https://ourcodeworld.com/articles/read/1393/how-to-solve-homebrew-installation-error-homebrew-is-not-yet-supported-on-arm-processors):
-```
-arch -x86_64 brew update
-arch -x86_64 brew upgrade
-arch -x86_64 brew info gcc
-arch -x86_64 brew install gcc
-arch -x86_64 brew cleanup
-```
-That should install the full gcc compiler suite including gfortran.
-
-You may find you need to do some additional work if you have previously installed the clang compiler suite via Xcode.   If thing went right you should find that gcc, g++, and gfortran executables in /usr/local/bin.   However, brew gives them a version tag like "gcc-14".   For that reason you may need to run some variant of the following (the variant is the version tag may be different than the 14 used here):
+You may find you need to do some additional work if you have previously installed the clang compiler suite via Xcode.   If thing went right you should find that gcc, g++, and gfortran executables in /opt/homebrew/bin (/usr/local/bin for x86).   However, brew gives them a version tag like "gcc-14".   For that reason you may need to run some variant of the following (the variant is the version tag may be different than the 14 used here):
 ```
 cd /usr/local/bin
 ln -s gcc-14 gcc
@@ -74,11 +61,11 @@ ln -s g++-14 g++
 ln -s g++-14 c++
 ln -s g++-14 cpp
 ```
-In addition, you may need to alter the stock shell PATH variable to put /usr/local/bin ahead of /usr/bin here clang is seems to be installed by default.  Some variant of the following is a less than elegant solution to this:
+In addition, you may need to alter the stock shell PATH variable to put /opt/homebrew/bin  (/usr/local/bin for x86)  ahead of /usr/bin here clang seems to be installed by default.  Some variant of the following is a less than elegant solution to this:
 ```
-export PATH=/usr/local/bin:$PATH
+export PATH=/opt/homebrew/bin:$PATH
 ```
-Noting that needs to be placed in an appropriate shell initialization file to make it permanant.   
+Noting that needs to be placed in an appropriate shell initialization file (usually .zshrc for the default zsh shell for MacOS) to make it permanent.   Conversations on computing help sites on the web suggest this particular issue is common and you can expect oddities for your local setup.   There are too many variants to post a solution on this wiki page.   If you have issues, significant system level hacking may be necessary to get a working solution for your system.  
 
 # Download mspass
 If you haven't already done so, download the source code for mspass from Github.  In a terminal window running a Unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
