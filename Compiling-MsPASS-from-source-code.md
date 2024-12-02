@@ -65,7 +65,7 @@ In addition, you may need to alter the stock shell PATH variable to put /opt/hom
 ```
 export PATH=/opt/homebrew/bin:$PATH
 ```
-Noting that needs to be placed in an appropriate shell initialization file (usually .zshrc for the default zsh shell for MacOS) to make it permanent.   Conversations on computing help sites on the web suggest this particular issue is common and you can expect oddities for your local setup.   There are too many variants to post a solution on this wiki page.   If you have issues, significant system level hacking may be necessary to get a working solution for your system.  
+Noting that needs to be placed in an appropriate shell initialization file (usually .zshrc for the default zsh shell for MacOS) to make it permanent.   Conversations on computing help sites on the web suggest this particular issue is common and you can expect oddities for your local setup.   A known issue is if you have versions of required packages on the system that were build on arm64 in x86 compatibility mode.   You can be mysterious failures during builds when the compiler tries to use an incompatible package.  In general, there are too many variants on issues you may face to post a solution on this wiki page.   If you have issues, significant system level hacking may be necessary to get a working solution for your system. 
 
 # Download mspass
 If you haven't already done so, download the source code for mspass from Github.  In a terminal window running a Unix shell cd to the directory where you plan to install mspass.  Then enter the standard command: 
