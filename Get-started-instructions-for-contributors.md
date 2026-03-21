@@ -13,3 +13,11 @@ It is very simple to use black. Run the below command in the terminal.
 $ black [file or directory]
 ```
 This will reformat your code using the Black code style.
+
+# Workflow on Managing Dependencies
+
+1. Add/remove a dep in `pyproject.toml`
+2. Run `python sync_dependencies.py --update` — `meta.yaml` and `conda_build.sh` update automatically
+3. CI fails if you forget step 2
+
+For special cases (conda renames, pip-only packages, conda-only C libraries), edit `dependency_map.toml` and re-run `--update`.
